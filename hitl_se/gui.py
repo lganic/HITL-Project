@@ -148,6 +148,15 @@ class ControlRoom:
             threading.Thread(target=work, name=f'hitl-{operation}-{project}', daemon=False).start()
         return {'started': True}
 
+    def delete(self, mode, project):
+        store = self.store(mode)
+        with self.lock:
+            if self.jobs.get((mode, project), {}).get('status') == 'running':
+                raise WorkflowError('This project has work in progress; wait for it to stop before deleting')
+            store.delete(project, store.keyfile.read_text().strip())
+            self.jobs.pop((mode, project), None)
+        return {'deleted': project}
+
     def download(self, mode, project, kind):
         engine = self.engine(mode)
         if kind == 'audit':
@@ -260,6 +269,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = app.create(body['mode'], body['name'], body.get('goal', ''))
             elif path == '/api/action':
                 result = app.start(body['mode'], body['project'], body['operation'], body)
+            elif path == '/api/delete':
+                result = app.delete(body['mode'], body['project'])
             elif path == '/api/config':
                 result = app.save_config(body['config'], body.get('api_key', ''))
             else:

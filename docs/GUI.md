@@ -70,6 +70,7 @@ restricted to the Docker runner, as before.
 | Recover interrupted work | Recover a failed operation; active leases still prevent premature recovery |
 | Request source rework | Return from stopped testing to development planning with corrections |
 | Download | Full audit JSON, accepted source ZIP, or testing source ZIP |
+| Delete project | After typing the project name, permanently remove the project and its whole audit trail; refused while work is in progress. Individual audit records still cannot be edited or deleted |
 | Provider & sandbox settings | Configure live provider/model, Docker image and advanced settings |
 
 Selecting an artifact shows its entire content. Code renders as escaped text,

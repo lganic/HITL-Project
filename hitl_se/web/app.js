@@ -46,7 +46,12 @@ async function refresh(force=false) {
         await renderPanel(draft);
       }
     }
-  } catch(error) { $('#connection').textContent = 'Connection needs attention'; showError(error); }
+  } catch(error) {
+    if (requestMode !== mode || requestProject !== selected) return;
+    // The selected project was deleted (possibly from another window); fall back to the list.
+    if (requestProject && error.message === 'Record not found') { selected = null; renderKey = ''; $('#detail').hidden = true; return; }
+    $('#connection').textContent = 'Connection needs attention'; showError(error);
+  }
   finally { refreshing = false; }
 }
 function renderProjects() {
@@ -65,6 +70,7 @@ function renderProject() {
   $('#recover').hidden = !['failed','running'].includes(p.status);
   $('#recover').disabled = busy && snapshot.jobs[selected]?.status === 'running';
   $('#rework').hidden = !p.state.startsWith('test.'); $('#rework').disabled = busy;
+  $('#delete').disabled = busy;
   const job = snapshot.jobs[selected];
   $('#job').className = job ? 'job-'+job.status : '';
   $('#job').textContent = p.error || (job?.status === 'running' ? `Working: ${job.state || job.operation}… You can inspect other projects while this runs.` : job?.error || (job?.status === 'done' ? 'Operation finished. Review the current state before continuing.' : ''));
@@ -182,6 +188,8 @@ $('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;activ
 for(const op of ['run','step','recover']) $('#'+op).onclick=()=>action(op).catch(showError);
 $('#rework').onclick=()=>$('#rework-dialog').showModal();
 $('#rework-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;try{await action('rework',{feedback:new FormData(form).get('feedback')});$('#rework-dialog').close();form.reset();}catch(error){showError(error);}};
+$('#delete').onclick=()=>{$('#delete-form').reset();$('#delete-error').hidden=true;$('#delete-name').textContent=snapshot.project.name;$('#delete-dialog').showModal();};
+$('#delete-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]'),name=snapshot.project.name;if(new FormData(form).get('confirm')!==name){$('#delete-error').hidden=false;$('#delete-error').textContent='The name does not match.';return;}button.disabled=true;try{await api('/api/delete',{mode,project:selected});$('#delete-dialog').close();selected=null;renderKey='';viewGeneration++;$('#detail').hidden=true;$('#error').hidden=true;await refresh(true);}catch(error){$('#delete-error').hidden=false;$('#delete-error').textContent=error.message;}finally{button.disabled=false;}};
 for(const b of document.querySelectorAll('[data-close]')) b.onclick=()=>$('#'+b.dataset.close).close();
 $('#export').onclick=async()=>{try{const response=await fetch(query('/api/download',{kind:$('#export-kind').value}),{headers:{'X-HITL-Session':token}});if(!response.ok)throw new Error((await response.json()).error);const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=url;a.download=response.headers.get('Content-Disposition').match(/filename="([^"]+)"/)[1];a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){showError(e);}};
 $('#panel').addEventListener('change',async e=>{if(e.target.id==='artifact-select'){const target=$('#artifact-body'),id=e.target.value;if(!id){target.innerHTML='';return;}try{const a=await artifact(id);if(target.isConnected&&$('#artifact-select').value===id)target.innerHTML=artifactContent(a);}catch(error){showError(error);}}});

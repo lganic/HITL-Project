@@ -40,7 +40,12 @@ CREATE TABLE IF NOT EXISTS executions(
  decision_id TEXT NOT NULL REFERENCES decisions(id), scope_hash TEXT NOT NULL,
  unit TEXT NOT NULL, status TEXT NOT NULL, result TEXT, created TEXT NOT NULL,
  UNIQUE(decision_id,unit));
+CREATE TABLE IF NOT EXISTS purges(project TEXT PRIMARY KEY);
 """
+
+# Audit rows may only be deleted while their whole project is being purged.
+OWNER = {"artifacts": "OLD.project", "events": "OLD.project",
+         "decisions": "(SELECT project FROM gates WHERE id=OLD.gate_id)"}
 
 
 def decode(row, fields=()):
@@ -61,10 +66,13 @@ class Store:
         self.keyfile = self.root / "human.key"
         with self.connection() as conn:
             conn.executescript(DDL)
+        with self.transaction() as conn:
             conn.execute("CREATE TRIGGER IF NOT EXISTS immutable_gate_proposal BEFORE UPDATE OF proposal,digest,project,state ON gates BEGIN SELECT RAISE(ABORT, 'immutable checkpoint proposal'); END")
-            for table in ("artifacts", "decisions", "events"):
-                for op in ("UPDATE", "DELETE"):
-                    conn.execute(f"CREATE TRIGGER IF NOT EXISTS immutable_{table}_{op} BEFORE {op} ON {table} BEGIN SELECT RAISE(ABORT, 'immutable audit record'); END")
+            for table, owner in OWNER.items():
+                conn.execute(f"CREATE TRIGGER IF NOT EXISTS immutable_{table}_UPDATE BEFORE UPDATE ON {table} BEGIN SELECT RAISE(ABORT, 'immutable audit record'); END")
+                # Older workspaces have an unconditional delete trigger; replace it atomically.
+                conn.execute(f"DROP TRIGGER IF EXISTS immutable_{table}_DELETE")
+                conn.execute(f"CREATE TRIGGER IF NOT EXISTS immutable_{table}_delete_purge_only BEFORE DELETE ON {table} WHEN NOT EXISTS (SELECT 1 FROM purges WHERE project={owner}) BEGIN SELECT RAISE(ABORT, 'immutable audit record'); END")
             if conn.execute("SELECT value FROM meta WHERE key='human_hash'").fetchone() is None:
                 token = secrets.token_urlsafe(32)
                 fd = os.open(self.keyfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -287,3 +295,18 @@ class Store:
             d["feedback"].append({"state": p["state"], "action": "source_rework", "text": feedback})
             conn.execute("UPDATE projects SET state='dev.plan_a',status='ready',data=?,revision=revision+1,lease_token=NULL,lease_until=NULL,error=NULL WHERE id=?", (canonical(d), project))
             self._event(conn, project, p["state"], "human_source_rework", {"feedback": feedback, "next": "dev.plan_a"})
+
+    def delete(self, project, token):
+        """Permanently remove a project and its whole audit trail; individual records stay immutable."""
+        self.authenticate(token)
+        with self.transaction() as conn:
+            p = decode(conn.execute("SELECT * FROM projects WHERE id=?", (project,)).fetchone(), ("data",))
+            if p["status"] == "running" and (p["lease_until"] or 0) > time.time():
+                raise WorkflowError("The project has work in progress; wait for it to stop before deleting")
+            conn.execute("INSERT INTO purges VALUES(?)", (project,))
+            conn.execute("DELETE FROM executions WHERE project=?", (project,))
+            conn.execute("DELETE FROM decisions WHERE gate_id IN (SELECT id FROM gates WHERE project=?)", (project,))
+            for table in ("events", "artifacts", "gates"):
+                conn.execute(f"DELETE FROM {table} WHERE project=?", (project,))
+            conn.execute("DELETE FROM projects WHERE id=?", (project,))
+            conn.execute("DELETE FROM purges WHERE project=?", (project,))
