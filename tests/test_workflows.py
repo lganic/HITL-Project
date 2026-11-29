@@ -99,13 +99,153 @@ class WorkflowTests(unittest.TestCase):
         p = self.store.project(self.project)
         self.assertEqual(self.engine.payload(p, "srs")["requirements"], self.engine.payload(p, "model")["requirements"])
 
+    def calls(self, role):
+        return [c["context"] for c in self.provider.calls if c["role"] == role]
+
     def test_collector_questions_return_to_human_stakeholder(self):
-        self.provider.override["collector"] = lambda c: {"questions": [] if c["human_feedback"] else ["Should Unicode whitespace count?"]}
+        self.provider.override["collector"] = {"questions": ["Should Unicode whitespace count?"]}
         self.reach("req.clarify")
-        self.assertFalse(any(c["role"] == "modeler" for c in self.provider.calls))
+        self.assertFalse(self.calls("modeler"))
+        self.assertIn("unanswered questions become assumptions", self.store.pending(self.project)["proposal"]["required_input"])
+        # Approve proceeds with the answers given; the Collector is not asked again.
         self.decide(payload={}, feedback="Yes, Unicode whitespace must count.")
+        self.assertEqual(self.store.project(self.project)["state"], "req.model")
         self.reach("req.check")
-        self.assertEqual(len([c for c in self.provider.calls if c["role"] == "collector"]), 2)
+        self.assertEqual(len(self.calls("collector")), 1)
+        modeler = self.calls("modeler")[-1]
+        self.assertEqual(modeler["collected"]["content"]["questions"], ["Should Unicode whitespace count?"])
+        self.assertEqual(modeler["human_feedback"][-1]["text"], "Yes, Unicode whitespace must count.")
+
+    def test_requirements_check_shows_only_model(self):
+        self.provider.override["collector"] = {"questions": ["Which platform?"], "risks": ["Platform is unresolved."], "rationale": "Platform not specified."}
+        self.provider.override["modeler"] = {"risks": ["Packaging is unspecified."], "rationale": "Desktop app per stakeholder."}
+        self.reach("req.clarify")
+        self.decide(payload={}, feedback="Desktop, using PySide6.")
+        self.reach("req.check")
+        proposal = self.store.pending(self.project)["proposal"]
+        self.assertEqual([a["kind"] for a in proposal["artifacts"]], ["model"])
+        self.assertEqual(proposal["risks"], ["Packaging is unspecified."])
+        self.assertEqual([r["rationale"] for r in proposal["agent_rationales"]], ["Desktop app per stakeholder."])
+
+    def test_clarify_modify_revises_previous_collection(self):
+        self.provider.override["collector"] = lambda c: {"questions": [] if "previous_collection" in c else ["Should Unicode whitespace count?"]}
+        self.reach("req.clarify")
+        self.assertNotIn("previous_collection", self.calls("collector")[0])
+        self.decide("modify", {}, "Yes, Unicode whitespace must count.")
+        self.assertEqual(self.store.project(self.project)["state"], "req.collect")
+        self.reach("req.check")
+        second = self.calls("collector")[1]
+        self.assertEqual(second["previous_collection"]["content"]["questions"], ["Should Unicode whitespace count?"])
+        self.assertEqual(second["human_feedback"][-1]["text"], "Yes, Unicode whitespace must count.")
+
+    def test_requirements_answers_survive_long_feedback_history(self):
+        self.provider.override["collector"] = {"questions": ["Which encodings?"]}
+        self.reach("req.clarify")
+        self.decide("modify", {}, "Only UTF-8 input.")
+        for i in range(15):
+            self.engine.run(self.project)
+            self.decide("modify", {}, f"Follow-up answer {i}")
+        self.engine.run(self.project)
+        context = self.calls("collector")[-1]
+        texts = [f["text"] for f in context["human_feedback"]]
+        self.assertEqual(texts[0], "Only UTF-8 input.")
+        self.assertEqual(len(texts), 16)
+
+    def test_collector_prompt_prefers_assumptions(self):
+        self.engine.run(self.project)
+        system = [c["system"] for c in self.provider.calls if c["role"] == "collector"][0]
+        self.assertIn("Ask ONLY blocking questions", system)
+        self.assertIn("write each such default as an assumption", system)
+
+    def test_agents_are_told_to_decide_defaults_and_recommend(self):
+        self.engine.run(self.project)
+        system = self.provider.calls[0]["system"]
+        self.assertIn("make reasonable, conventional decisions yourself", system)
+        self.assertIn("give a specific one", system)
+
+    def test_modify_round_gives_each_implementer_only_its_own_failures(self):
+        self.reach("dev.final")
+        p = self.store.project(self.project)
+        evidence_b = p["data"]["evidence_b"]
+        self.decide("modify", {"allow_evaluation": True}, "Fix Unicode handling in B.")
+        self.engine.step(self.project)
+        self.engine.step(self.project)
+        a, b = self.calls("implementer_a")[-1], self.calls("implementer_b")[-1]
+        self.assertEqual(b["own_previous_evidence"]["artifact_id"], evidence_b)
+        self.assertEqual(a["own_previous_evidence"]["artifact_id"], p["data"]["evidence_a"])
+        self.assertNotIn(evidence_b, json.dumps(a))
+
+    def test_design_modify_shows_the_revision_and_routes_honestly(self):
+        self.reach("design.direction")
+        def refine(context):
+            library, service = copy.deepcopy(context["design_options"]["content"]["options"])
+            library["description"] = "solution.py split into parsing.py and api.py"
+            return {"options": [library, service]}
+        self.provider.override["refiner"] = refine
+        self.decide("modify", {}, "Split the code into separate modules.")
+        self.engine.run(self.project)
+        self.assertEqual(self.calls("refiner")[-1]["human_direction"]["feedback"], "Split the code into separate modules.")
+        gate = self.store.pending(self.project)["proposal"]
+        self.assertEqual(gate["state"], "design.direction")
+        self.assertEqual(gate["revision"]["your_feedback"], "Split the code into separate modules.")
+        self.assertEqual(gate["revision"]["changed"], ["library"])
+        self.assertEqual(gate["routes"]["approve"], "design.decision")
+        self.decide(payload={"selection": "library"})
+        self.assertEqual(self.store.project(self.project)["state"], "design.decision")
+
+    def test_decision_modify_reaches_the_refiner_as_direction(self):
+        self.reach("design.decision")
+        self.decide("modify", {}, "Expose apply_operation for tests.")
+        self.engine.step(self.project)
+        self.assertEqual(self.calls("refiner")[-1]["human_direction"]["feedback"], "Expose apply_operation for tests.")
+        self.assertEqual(self.calls("refiner")[-1]["human_direction"]["selection"], "library")
+
+    def test_identical_failures_point_the_human_at_the_locked_test(self):
+        self.runner.force_failure = True
+        self.reach("dev.final")
+        p = self.store.project(self.project)
+        with patch.object(Engine, "failed_tests", staticmethod(lambda evidence: {"test_words"})):
+            proposal = self.engine.gate_proposal(p)
+        self.assertEqual(proposal["shared_failures"], ["test_words"])
+        self.assertIn("Reject so the planners correct it", proposal["risks"][0])
+        self.assertEqual(Engine.failed_tests({"stdout": "FAIL: test_x (m.C.test_x)\nERROR: test_y (m.C.test_y)\nok", "stderr": ""}), {"test_x", "test_y"})
+
+    def test_replanning_gives_each_planner_only_its_own_previous_plan(self):
+        self.reach("dev.plan_review")
+        p = self.store.project(self.project)
+        self.decide("reject", {}, "Plan A's fixture is wrong; fix it.")
+        self.reach("dev.plan_review")
+        a, b = self.calls("planner_a")[-1], self.calls("planner_b")[-1]
+        self.assertEqual(a["own_previous_plan"]["artifact_id"], p["data"]["plan_a"])
+        self.assertEqual(b["own_previous_plan"]["artifact_id"], p["data"]["plan_b"])
+        self.assertNotIn(p["data"]["plan_b"], json.dumps(a))
+
+    def test_testing_requests_completion_once_evidence_is_complete(self):
+        # A summarizer that keeps asking to continue cannot loop the human through identical reruns.
+        self.provider.override["test_summarizer"] = {"next": "continue"}
+        self.reach("test.policy")
+        proposer = self.calls("test_proposer")[-1]
+        self.assertEqual(proposer["evidence_status"]["completion_ready"], False)
+        self.assertEqual(proposer["allowed_recipes"], ["static_analysis", "python_tests", "python_checks"])
+        self.decide()
+        self.engine.run(self.project)
+        self.assertEqual(self.store.project(self.project)["state"], "test.verify")
+        self.assertTrue(self.calls("test_summarizer")[-1]["evidence_status"]["completion_ready"])
+
+    def test_prose_in_recipe_field_gets_one_correction(self):
+        answers = iter(["python_checks: run everything", "python_checks"])
+        self.provider.override["test_proposer"] = lambda c: {"tool": next(answers)}
+        self.reach("test.policy")
+        gate = self.store.pending(self.project)["proposal"]
+        self.assertTrue(gate["policy"]["allowed"])
+        self.assertEqual(gate["execution_scope"]["tool"], "python_checks")
+
+    def test_denied_policy_is_explained_at_the_gate(self):
+        self.provider.override["test_proposer"] = {"tool": "deploy"}
+        self.reach("test.policy")
+        gate = self.store.pending(self.project)["proposal"]
+        self.assertIn("Policy denies", gate["risks"][0])
+        self.assertIn("approval is impossible", gate["required_input"])
 
     def test_information_request_keeps_pending_gate(self):
         self.reach("req.check")

@@ -13,6 +13,7 @@ from .providers import HTTPProvider
 from .runner import DockerRunner
 from .store import Store
 from .util import WorkflowError, safe_text, validate_files
+from .workflows import CHECKPOINTS
 
 
 def display(value):
@@ -34,6 +35,13 @@ def status(engine, project, full=False):
     if gate:
         proposal = gate["proposal"]
         display(f"\nHUMAN CHECKPOINT: {proposal['title']}\nGate: {gate['id']}\nDigest: {gate['digest']}")
+        guide = CHECKPOINTS.get(gate["state"], {})
+        if guide:
+            display("\nYOU ARE ASKED: " + guide["ask"])
+            display("Check: " + "; ".join(guide["look_for"]))
+            for action in ("approve", "modify", "reject"):
+                display(f"  {action:8} -> {guide[action]}")
+            display("  info     -> an explainer answers your question; nothing advances.\n")
         if full:
             display(proposal)
         else:

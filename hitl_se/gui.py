@@ -13,6 +13,7 @@ import io
 import json
 import secrets
 import threading
+import time
 import webbrowser
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,7 +27,7 @@ from .providers import HTTPProvider
 from .runner import DockerRunner
 from .store import Store
 from .util import WorkflowError, validate_files
-from .workflows import GATES, WORKFLOWS
+from .workflows import CHECKPOINTS, GATES, STEPS, WORKFLOWS
 
 
 class ControlRoom:
@@ -88,7 +89,10 @@ class ControlRoom:
         with self.lock:
             jobs = {p: copy.deepcopy(j) for (m, p), j in self.jobs.items() if m == mode}
         result = {'projects': store.projects(), 'jobs': jobs, 'actor': self.actor,
-                  'workflows': WORKFLOWS, 'human_states': list(GATES), 'mode': mode}
+                  'workflows': WORKFLOWS, 'human_states': list(GATES), 'mode': mode, 'now': time.time(),
+                  'guide': {'steps': {s: {'actor': a, 'doing': t} for s, (a, t) in STEPS.items()},
+                            'checkpoints': CHECKPOINTS,
+                            'routes': {s: {'approve': g.approve, 'reject': g.reject, 'modify': g.modify} for s, g in GATES.items()}}}
         if project:
             # One read transaction gives a consistent project/gate/artifact view while workers advance.
             with store.connection() as conn:
@@ -118,15 +122,21 @@ class ControlRoom:
                 raise WorkflowError('This project already has work in progress')
             engine = self.engine(mode)
             engine.store.project(project)
-            job = {'status': 'running', 'operation': operation, 'state': None, 'error': None, 'result': None}
+            started = time.time()
+            job = {'status': 'running', 'operation': operation, 'state': None, 'error': None, 'result': None,
+                   'started': started, 'step_started': started, 'steps': []}
             self.jobs[key] = job
+            def progress(state):
+                # Each call starts a step; the previous step has just finished.
+                with self.lock:
+                    moment = time.time()
+                    if job['state']:
+                        job['steps'].append({'state': job['state'], 'seconds': round(moment - job['step_started'], 1)})
+                    job.update(state=state, step_started=moment)
             def work():
                 try:
                     credential = engine.store.keyfile.read_text().strip()
                     if operation == 'run':
-                        def progress(state):
-                            with self.lock:
-                                job['state'] = state
                         value = engine.run(project, on_step=progress)
                         value = {'status': value['status']}
                     elif operation == 'step':
@@ -134,6 +144,11 @@ class ControlRoom:
                     elif operation == 'decide':
                         value = engine.decide(project, args['gate'], args['digest'], args['action'],
                                               args['feedback'], args.get('payload', {}), args['actor'], credential)
+                        # Optional convenience: carry on to the next checkpoint. The engine still stops at every gate.
+                        if args.get('continue') is True and args['action'] != 'info':
+                            with self.lock:
+                                job['operation'] = 'run'
+                            value = {'decision': value, 'status': engine.run(project, on_step=progress)['status']}
                     elif operation == 'recover':
                         value = engine.recover(project, credential)
                     else:

@@ -20,6 +20,7 @@ await page.getByRole('heading',{name:'Human requirements checker',exact:true}).w
 await page.screenshot({path:path.join(root,'docs/gui-preview.png'),fullPage:false});
 await page.getByLabel('Reason, corrections, or question').fill('Verified Unicode and invalid-input acceptance requirements in the GUI.');
 await page.getByLabel('I reviewed this checkpoint').check();
+  await page.getByLabel('Continue automatically to the next checkpoint').uncheck(); // keep the explicit Run step below
 await page.getByRole('button',{name:'Submit decision',exact:true}).click();
 await page.getByRole('button',{name:'Run to next checkpoint',exact:true}).waitFor({state:'visible'});
 await page.waitForFunction(()=>!document.querySelector('#run').disabled);
@@ -28,6 +29,7 @@ await page.getByRole('heading',{name:'Human architectural direction',exact:true}
 await page.getByLabel('Choose an option').selectOption('library');
 await page.getByLabel('Reason, corrections, or question').fill('A pure Python library matches the normalizer requirements.');
 await page.getByLabel('I reviewed this checkpoint').check();
+  await page.getByLabel('Continue automatically to the next checkpoint').uncheck(); // keep the explicit Run step below
 await page.getByRole('button',{name:'Submit decision',exact:true}).click();
 await page.waitForFunction(()=>!document.querySelector('#run').disabled);
 await page.getByRole('button',{name:'Run to next checkpoint',exact:true}).click();
@@ -35,6 +37,7 @@ await page.getByRole('heading',{name:'Human architectural decision',exact:true})
 await page.getByLabel('Choose an option').selectOption('library');
 await page.getByLabel('Reason, corrections, or question').fill('Accept the refined library architecture.');
 await page.getByLabel('I reviewed this checkpoint').check();
+  await page.getByLabel('Continue automatically to the next checkpoint').uncheck(); // keep the explicit Run step below
 await page.getByRole('button',{name:'Submit decision',exact:true}).click();
 await page.waitForFunction(()=>!document.querySelector('#run').disabled);
 await page.getByRole('button',{name:'Run to next checkpoint',exact:true}).click();
@@ -43,6 +46,7 @@ await page.getByLabel('Choose an option').selectOption('A');
 await page.getByLabel('Reason, corrections, or question').fill('Review plan A and authorize fixed, bounded fixture checks.');
 await page.getByLabel('I authorize the displayed').check();
 await page.getByLabel('I reviewed this checkpoint').check();
+  await page.getByLabel('Continue automatically to the next checkpoint').uncheck(); // keep the explicit Run step below
 await page.getByRole('button',{name:'Submit decision',exact:true}).click();
 await page.waitForFunction(()=>!document.querySelector('#run').disabled);
 await page.getByRole('button',{name:'Run to next checkpoint',exact:true}).click();
@@ -66,6 +70,7 @@ await page.locator('select[name=action]').selectOption('modify');
 await page.getByLabel('Reason, corrections, or question').fill('Correct candidate B Unicode handling and rerun both candidate checks.');
 await page.getByLabel('I authorize the displayed').check();
 await page.getByLabel('I reviewed this checkpoint').check();
+  await page.getByLabel('Continue automatically to the next checkpoint').uncheck(); // keep the explicit Run step below
 await page.getByRole('button',{name:'Submit decision',exact:true}).click();
 await page.waitForFunction(()=>!document.querySelector('#run').disabled);
 await page.getByRole('button',{name:'Run to next checkpoint',exact:true}).click();
@@ -92,6 +97,7 @@ for(let i=0;i<15;i++) {
     await page.locator('select[name=outcome]').selectOption('close');
   }
   await page.getByLabel('I reviewed this checkpoint').check();
+  await page.getByLabel('Continue automatically to the next checkpoint').uncheck(); // keep the explicit Run step below
   await page.getByRole('button',{name:'Submit decision',exact:true}).click();
   if(meta.includes('review.feedback')) {
     await page.waitForFunction(()=>document.querySelector('#project-meta').textContent.includes('review.closed'));
