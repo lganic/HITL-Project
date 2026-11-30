@@ -358,7 +358,8 @@ class Engine:
         if state == "test.completion":
             if not self.has_passing_evidence(p):
                 raise WorkflowError("Completion requires passing tests and static checks for the current bundle")
-            agent("test_completion", "completion", {**self.common(p, "test_plan", "test_bundle", "test_summary"), "execution_evidence": [self.ref(x) for x in d["test_evidence"]]})
+            # test_action is included because test_summary cites it; omitting it makes that citation "unknown" here.
+            agent("test_completion", "completion", {**self.common(p, "test_plan", "test_action", "test_bundle", "test_summary"), "execution_evidence": [self.ref(x) for x in d["test_evidence"]]})
             return done("test.verify")
         if state == "test.done":
             emit("test_signoff", {"approval": d["testing_decision"], "main": d["main"], "bundle": d["test_bundle"], "evidence": d["test_evidence"], "stage": 11})

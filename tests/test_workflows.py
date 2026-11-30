@@ -232,6 +232,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.store.project(self.project)["state"], "test.verify")
         self.assertTrue(self.calls("test_summarizer")[-1]["evidence_status"]["completion_ready"])
 
+    def test_completion_may_cite_the_test_action_the_summary_cites(self):
+        # The summarizer cites the approved test action; the completion agent sees that citation
+        # and must be allowed to repeat it, or a live model fails with "unknown evidence artifact".
+        self.reach("test.verify")
+        p = self.store.project(self.project)
+        action_id = p["data"]["test_action"]
+        self.assertIn(action_id, self.engine.payload(p, "test_summary")["_invocation"]["evidence_ids"])
+        self.assertIn(action_id, self.engine.payload(p, "test_completion")["_invocation"]["evidence_ids"])
+
     def test_prose_in_recipe_field_gets_one_correction(self):
         answers = iter(["python_checks: run everything", "python_checks"])
         self.provider.override["test_proposer"] = lambda c: {"tool": next(answers)}
