@@ -1,0 +1,21 @@
+{
+  "task": "parse_duration",
+  "condition": "A",
+  "model": "gpt-6-luna",
+  "prompt": "Create duration.py with a function parse_duration(text) that converts a human-written duration such as \"1h30m\" into a total number of seconds, returned as an int.",
+  "started_utc": "2026-12-01T22:39:56.466085+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "notes": "Supports concatenated or separated components, common unit names and abbreviations, and exact decimal amounts that total whole seconds.",
+  "files": [
+    "duration.py"
+  ],
+  "finished_utc": "2026-12-01T22:40:12.712595+00:00",
+  "wall_seconds": 16.25,
+  "usage": {
+    "prompt_tokens": 114,
+    "completion_tokens": 2220,
+    "total_tokens": 2334,
+    "llm_calls": 1
+  }
+}

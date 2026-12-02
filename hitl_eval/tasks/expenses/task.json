@@ -1,0 +1,5 @@
+{
+  "title": "Expense summarizer (CSV parsing + report)",
+  "prompt": "Build an expense summarizer in Python. expenses.py must provide load_expenses(path), which reads a CSV file with the columns date, category and amount and returns a list of objects with attributes date (datetime.date), category (str) and amount (decimal.Decimal). summary.py must provide monthly_totals(expenses), which returns a dict mapping 'YYYY-MM' strings to dicts of category -> Decimal total. report.py must provide main(argv), where argv is [csv_path]; it prints a monthly report and returns the process exit code.",
+  "entry": "expenses.py"
+}

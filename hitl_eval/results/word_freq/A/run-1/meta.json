@@ -1,0 +1,21 @@
+{
+  "task": "word_freq",
+  "condition": "A",
+  "model": "gpt-6-luna",
+  "prompt": "Create word_freq.py with a function top_words(text, n) that returns the n most common words in text as a list of (word, count) tuples, most common first.",
+  "started_utc": "2026-12-01T22:41:40.638566+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "notes": "Uses Counter for frequency ranking; matching is case-insensitive and ties follow first appearance.",
+  "files": [
+    "word_freq.py"
+  ],
+  "finished_utc": "2026-12-01T22:41:45.132598+00:00",
+  "wall_seconds": 4.49,
+  "usage": {
+    "prompt_tokens": 115,
+    "completion_tokens": 497,
+    "total_tokens": 612,
+    "llm_calls": 1
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Duration parser",
+  "prompt": "Create duration.py with a function parse_duration(text) that converts a human-written duration such as \"1h30m\" into a total number of seconds, returned as an int.",
+  "entry": "duration.py"
+}

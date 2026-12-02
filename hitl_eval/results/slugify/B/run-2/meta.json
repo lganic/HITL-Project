@@ -1,0 +1,31 @@
+{
+  "task": "slugify",
+  "condition": "B",
+  "model": "gpt-6-luna",
+  "prompt": "Create slug.py with a function slugify(title, max_length=None) that turns an article title into a URL slug string.",
+  "project": "prj_ff1d12188695471992ff",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\hitl_eval\\workspaces\\autopilot",
+  "through": "merge",
+  "started_utc": "2026-12-01T23:38:39.359589+00:00",
+  "human_active_seconds": 0.0,
+  "wall_seconds": 116.63,
+  "finished_utc": "2026-12-01T23:40:36.088418+00:00",
+  "ok": true,
+  "final_state": "test.context",
+  "merged": true,
+  "selected_candidate": "A",
+  "dev_rounds": 1,
+  "decisions": {
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 42760,
+    "completion_tokens": 13655,
+    "total_tokens": 56415,
+    "llm_calls": 12
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "files": {
+    "word_freq.py": "import re\nfrom collections import Counter\n\n\n_WORD_PATTERN = re.compile(r\"\\b\\w+\\b\", re.UNICODE)\n\n\ndef top_words(text, n):\n    \"\"\"Return the *n* most frequent words in text as (word, count) pairs.\n\n    Words are case-insensitive; punctuation separates words. Ties retain the\n    order in which each word first appeared.\n    \"\"\"\n    if n <= 0:\n        return []\n\n    words = _WORD_PATTERN.findall(text.lower())\n    return Counter(words).most_common(n)\n"
+  },
+  "notes": "Uses Python's Unicode-aware word matching and Counter; ties follow first appearance."
+}

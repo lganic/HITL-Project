@@ -1,0 +1,23 @@
+{
+  "task": "expenses",
+  "condition": "A_spec",
+  "model": "gpt-6-luna",
+  "prompt": "Build an expense summarizer in Python. expenses.py must provide load_expenses(path), which reads a CSV file with the columns date, category and amount and returns a list of objects with attributes date (datetime.date), category (str) and amount (decimal.Decimal). summary.py must provide monthly_totals(expenses), which returns a dict mapping 'YYYY-MM' strings to dicts of category -> Decimal total. report.py must provide main(argv), where argv is [csv_path]; it prints a monthly report and returns the process exit code.\n\nDetailed requirements:\n- **I1**: Amounts appear as `12.50`, `$12.50`, `1,234.56` (quoted in the CSV)\n  or with surrounding spaces. Money is exact `Decimal`. No floats anywhere, so\n  `0.10 + 0.20` totals exactly `0.30`.\n- **I2**: Dates are ISO `YYYY-MM-DD` only. `03/01/2026` and `2026-13-01` are errors.\n- **I3**: Any bad row fails the whole load with a `ValueError` whose message\n  contains `line N`, where N is the physical line in the file (the header is\n  line 1). No partial results. Blank lines are skipped but still count toward\n  line numbers.\n- **I4**: Categories are trimmed and lowercased (`\" Food \"` and `FOOD` are both\n  `food`). An empty category is an error.\n- **I5**: Negative amounts are refunds. They're allowed and reduce totals. A\n  month/category whose total is zero or negative is still listed.\n- **I6**: Header names are trimmed and case-insensitive, in any column order.\n  Extra columns are ignored. A missing required column raises `ValueError`.\n- **I7**: `monthly_totals` lists months chronologically and categories\n  alphabetically within each month, in dict order.\n- **I8**: The report prints, for each month, a line with the month, then one\n  line per category (`  food: 12.50`, two-space indent, two decimals), then\n  `  total: 20.00`. On any error it exits non-zero with a message on stderr\n  (including the line number when there is one) and no traceback.",
+  "started_utc": "2026-12-01T22:57:25.649454+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "notes": "Implemented strict CSV/date/money validation with physical line numbers, exact Decimal aggregation, deterministic ordering, and concise CLI errors.",
+  "files": [
+    "expenses.py",
+    "report.py",
+    "summary.py"
+  ],
+  "finished_utc": "2026-12-01T22:57:48.025776+00:00",
+  "wall_seconds": 22.38,
+  "usage": {
+    "prompt_tokens": 573,
+    "completion_tokens": 3364,
+    "total_tokens": 3937,
+    "llm_calls": 1
+  }
+}

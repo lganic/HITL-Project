@@ -1,0 +1,21 @@
+{
+  "task": "slugify",
+  "condition": "A",
+  "model": "gpt-6-luna",
+  "prompt": "Create slug.py with a function slugify(title, max_length=None) that turns an article title into a URL slug string.",
+  "started_utc": "2026-12-01T22:40:34.094647+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "notes": "Uses standard-library Unicode normalization, common-letter transliteration, and hyphenated ASCII output. Optional length limits prefer word boundaries and validate their input.",
+  "files": [
+    "slug.py"
+  ],
+  "finished_utc": "2026-12-01T22:40:47.377645+00:00",
+  "wall_seconds": 13.28,
+  "usage": {
+    "prompt_tokens": 103,
+    "completion_tokens": 1772,
+    "total_tokens": 1875,
+    "llm_calls": 1
+  }
+}

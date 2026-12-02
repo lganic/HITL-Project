@@ -1,0 +1,21 @@
+{
+  "task": "parse_duration",
+  "condition": "A_spec",
+  "model": "gpt-6-luna",
+  "prompt": "Create duration.py with a function parse_duration(text) that converts a human-written duration such as \"1h30m\" into a total number of seconds, returned as an int.\n\nDetailed requirements:\n- **I1**: Units are days, hours, minutes and seconds, matched case-insensitively.\n  Short and long forms are both accepted: `d`/`day`/`days`,\n  `h`/`hr`/`hrs`/`hour`/`hours`, `m`/`min`/`mins`/`minute`/`minutes`,\n  `s`/`sec`/`secs`/`second`/`seconds`.\n- **I2**: Whitespace is allowed between parts and between a number and its unit:\n  `1h 30m`, `1 h 30 m`, `2 hours 5 minutes`. Leading and trailing whitespace is ignored.\n- **I3**: A bare integer means seconds: `\"90\"` returns `90`.\n- **I4**: Decimal numbers are allowed (`1.5h` is 5400, `0.5m` is 30). If the total\n  isn't a whole number of seconds (`0.5s`), raise `ValueError`.\n- **I5**: Each unit may appear at most once, largest first (days, then hours,\n  then minutes, then seconds). Values aren't range-limited: `90m` is 5400 and\n  `1h 90m` is 9000.\n- **I6**: Anything else is invalid and raises `ValueError`: empty or blank text,\n  unknown units, negatives, stray characters. A non-string argument, even an\n  int, raises `TypeError`.\n- **I7**: Zero is fine: `0s` and `0h0m` return 0.",
+  "started_utc": "2026-12-01T22:59:35.218398+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "notes": "Uses exact rational arithmetic so fractional components are accepted only when their combined total is a whole number of seconds.",
+  "files": [
+    "duration.py"
+  ],
+  "finished_utc": "2026-12-01T22:59:50.069635+00:00",
+  "wall_seconds": 14.85,
+  "usage": {
+    "prompt_tokens": 470,
+    "completion_tokens": 2079,
+    "total_tokens": 2549,
+    "llm_calls": 1
+  }
+}

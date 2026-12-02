@@ -1,0 +1,25 @@
+{
+  "task": "inventory",
+  "condition": "A",
+  "model": "gpt-6-luna",
+  "prompt": "Build a small stock tracker in Python. inventory.py must provide a class Inventory(path) that keeps stock levels in a JSON file at path, with methods add(sku, qty), remove(sku, qty), quantity(sku) and low_stock(threshold). inventory_cli.py must provide main(argv) for a command-line interface, where argv looks like ['--file', 'stock.json', 'add', 'ABC-1', '5'], supporting the commands add, remove and show. main returns the process exit code.",
+  "started_utc": "2026-12-01T22:38:31.721785+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "recovered_top_level_files": [
+    "inventory_cli.py"
+  ],
+  "notes": "",
+  "files": [
+    "inventory.py",
+    "inventory_cli.py"
+  ],
+  "finished_utc": "2026-12-01T22:38:47.822208+00:00",
+  "wall_seconds": 16.1,
+  "usage": {
+    "prompt_tokens": 183,
+    "completion_tokens": 2380,
+    "total_tokens": 2563,
+    "llm_calls": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "files": {
+    "word_freq.py": "\"\"\"Count and rank words in text.\"\"\"\n\nfrom collections import Counter\nimport re\n\n\n# Match Unicode letters, optionally joined by internal apostrophes. Digits and\n# underscores are excluded from words; hyphens and other punctuation separate\n# them. The curly apostrophe is accepted alongside the ASCII apostrophe.\n_WORD_RE = re.compile(r\"[^\\W\\d_]+(?:['’][^\\W\\d_]+)*\", re.UNICODE)\n\n\ndef top_words(text, n):\n    \"\"\"Return up to *n* words, ordered by descending count then alphabetically.\n\n    Words are matched case-insensitively and returned in lowercase. A word is\n    a run of Unicode letters, with internal apostrophes allowed.\n    \"\"\"\n    if not isinstance(text, str):\n        raise TypeError(\"text must be a string\")\n    if isinstance(n, bool) or not isinstance(n, int):\n        raise TypeError(\"n must be an integer\")\n    if n < 0:\n        raise ValueError(\"n must not be negative\")\n    if n == 0:\n        return []\n\n    counts = Counter(word.lower() for word in _WORD_RE.findall(text))\n    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    return ranked[:n]\n"
+  },
+  "notes": "Uses a Unicode-aware regular expression for words and sorts by count descending, then word alphabetically. Rejects bool for n despite bool being an int subclass."
+}

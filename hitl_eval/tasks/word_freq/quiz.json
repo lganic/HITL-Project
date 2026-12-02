@@ -1,0 +1,13 @@
+{
+  "setup": "from word_freq import top_words",
+  "probes": [
+    {"id": "Q1", "call": "top_words('Dog dog cat', 2)"},
+    {"id": "Q2", "call": "top_words('b a', 2)"},
+    {"id": "Q3", "call": "top_words(\"it's its\", 5)"},
+    {"id": "Q4", "call": "top_words('x', -1)"},
+    {"id": "Q5", "call": "top_words('x y z', 0)"},
+    {"id": "Q6", "call": "top_words(123, 1)"},
+    {"id": "Q7", "call": "top_words('e-mail email', 3)"},
+    {"id": "Q8", "call": "top_words('x', 1.0)"}
+  ]
+}

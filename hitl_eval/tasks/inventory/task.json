@@ -1,0 +1,5 @@
+{
+  "title": "Inventory tracker (persistence + CLI)",
+  "prompt": "Build a small stock tracker in Python. inventory.py must provide a class Inventory(path) that keeps stock levels in a JSON file at path, with methods add(sku, qty), remove(sku, qty), quantity(sku) and low_stock(threshold). inventory_cli.py must provide main(argv) for a command-line interface, where argv looks like ['--file', 'stock.json', 'add', 'ABC-1', '5'], supporting the commands add, remove and show. main returns the process exit code.",
+  "entry": "inventory.py"
+}

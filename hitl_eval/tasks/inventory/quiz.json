@@ -1,0 +1,21 @@
+{
+  "setup": "import contextlib, io, os, tempfile\nfrom inventory import Inventory\nfrom inventory_cli import main\n_dir = tempfile.mkdtemp()\n_n = [0]\ndef _path():\n    _n[0] += 1\n    return os.path.join(_dir, f'inv{_n[0]}.json')\ndef after(*ops):\n    inv = Inventory(_path())\n    for name, *args in ops:\n        getattr(inv, name)(*args)\n    return inv\ndef do(*ops):\n    after(*ops)\n    return 'ok'\ndef cli(*args):\n    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):\n        try:\n            return main(['--file', _path(), *args])\n        except SystemExit as exc:\n            return exc.code",
+  "probes": [
+    {"id": "Q1", "ask": "inv.add('abc', 3); then inv.quantity('ABC') returns?", "call": "after(('add', 'abc', 3)).quantity('ABC')"},
+    {"id": "Q2", "ask": "inv.add('A', 2); inv.remove('A', 5)   ('ok' if no exception)", "call": "do(('add', 'A', 2), ('remove', 'A', 5))"},
+    {"id": "Q3", "ask": "inv.add('A', 2); inv.remove('A', 2); then inv.low_stock(1) returns?", "call": "after(('add', 'A', 2), ('remove', 'A', 2)).low_stock(1)"},
+    {"id": "Q4", "ask": "On an empty inventory, inv.quantity('NOPE') returns?", "call": "after().quantity('NOPE')"},
+    {"id": "Q5", "ask": "On an empty inventory, inv.remove('NOPE', 1)   ('ok' if no exception)", "call": "do(('remove', 'NOPE', 1))"},
+    {"id": "Q6", "ask": "inv.add('A', 2.5)   ('ok' if no exception)", "call": "do(('add', 'A', 2.5))"},
+    {"id": "Q7", "ask": "inv.add('B', 2); inv.add('A', 2); inv.add('C', 1); then inv.low_stock(3) returns?", "call": "after(('add', 'B', 2), ('add', 'A', 2), ('add', 'C', 1)).low_stock(3)"},
+    {"id": "Q8", "ask": "Exit code of the CLI for: --file <new file> remove X 1", "call": "cli('remove', 'X', '1')"},
+    {"id": "S1", "question": "Which file(s) and function(s) read and write the JSON file, and what does the saved JSON look like?",
+     "rubric": "1 = names the right module/functions AND describes the stored structure (e.g. flat {SKU: qty}); 0.5 = one of the two."},
+    {"id": "S2", "question": "Where are SKUs normalised (trimmed / case-folded), if anywhere? Name the function or method.",
+     "rubric": "1 = names the actual function/method (or correctly says nowhere); 0.5 = right file, wrong/unspecific place."},
+    {"id": "S3", "question": "To add a new CLI command, which places in the code would you change?",
+     "rubric": "1 = names the parser/dispatch locations actually used; 0.5 = partially right."},
+    {"id": "S4", "question": "When add() succeeds, what happens on disk: full rewrite, append, atomic replace, or nothing until later?",
+     "rubric": "1 = matches the code exactly; 0.5 = right that it saves immediately but wrong about how."}
+  ]
+}

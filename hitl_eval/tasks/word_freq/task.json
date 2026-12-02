@@ -1,0 +1,5 @@
+{
+  "title": "Word frequency",
+  "prompt": "Create word_freq.py with a function top_words(text, n) that returns the n most common words in text as a list of (word, count) tuples, most common first.",
+  "entry": "word_freq.py"
+}

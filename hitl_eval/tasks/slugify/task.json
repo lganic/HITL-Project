@@ -1,0 +1,5 @@
+{
+  "title": "URL slugs",
+  "prompt": "Create slug.py with a function slugify(title, max_length=None) that turns an article title into a URL slug string.",
+  "entry": "slug.py"
+}
