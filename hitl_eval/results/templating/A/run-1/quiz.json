@@ -1,0 +1,21 @@
+{
+  "task": "templating",
+  "condition": "A",
+  "participant": "p2",
+  "taken_utc": "2026-12-03T09:50:20.773327+00:00",
+  "seconds": 547.2,
+  "answers": {
+    "Q1": "'Ada'",
+    "Q2": "'<b>'",
+    "Q3": "'A&B'",
+    "Q4": "[]",
+    "Q5": "'Bo'",
+    "Q6": "''",
+    "Q7": "'ValueError'",
+    "Q8": "'Hi {{ name'",
+    "Q9": "'{x} 1'",
+    "S1": "render(template, context),replace(match)._lookup(path, context)",
+    "S2": "_apply_filter(name, value), if name==\"reverse\": return text[::-1]",
+    "S3": "?"
+  }
+}

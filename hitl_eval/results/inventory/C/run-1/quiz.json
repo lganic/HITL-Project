@@ -1,0 +1,21 @@
+{
+  "task": "inventory",
+  "condition": "C",
+  "participant": "p2",
+  "taken_utc": "2026-12-03T10:47:30.068711+00:00",
+  "seconds": 261.9,
+  "answers": {
+    "Q1": "3",
+    "Q2": "'ValueError'",
+    "Q3": "[('A', 0)]",
+    "Q4": "0",
+    "Q5": "'KeyError'",
+    "Q6": "'TypeError'",
+    "Q7": "[('C', 1), ('A', 2), ('B', 2)]",
+    "Q8": "2",
+    "S1": "The JSON file is read and written in inventory.py. The __init__() function loads the existing inventory, while add() and remove() trigger the saving process. The data is saved as a JSON object with uppercase SKUs as keys and integer quantities as values, such as {\"ABC\": 3, \"XYZ\": 0}.",
+    "S2": "SKUs are normalized in inventory.py using .strip() to remove surrounding whitespace and .upper() to convert them to uppercase. The exact normalization function name needs to be confirmed from Candidate B's source code.",
+    "S3": "I would modify the main() function in inventory_cli.py to recognize the new command, validate its arguments, and handle its execution. If the command requires a new inventory operation, I would also add the corresponding method in inventory.py.",
+    "S4": "When add() succeeds, the entire updated inventory is written to a temporary JSON file, which immediately replaces the original file using atomic replacement."
+  }
+}
