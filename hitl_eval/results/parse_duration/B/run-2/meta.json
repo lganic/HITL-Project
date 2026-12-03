@@ -1,0 +1,32 @@
+{
+  "task": "parse_duration",
+  "condition": "B",
+  "model": "gpt-6-luna",
+  "prompt": "Create duration.py with a function parse_duration(text) that converts a human-written duration such as \"1h30m\" into a total number of seconds, returned as an int.",
+  "project": "prj_5663d98826f1448c84c1",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\hitl_eval\\workspaces\\autopilot",
+  "through": "merge",
+  "started_utc": "2026-12-01T23:28:57.996434+00:00",
+  "human_active_seconds": 0.0,
+  "wall_seconds": 185.2,
+  "finished_utc": "2026-12-01T23:32:03.366816+00:00",
+  "ok": true,
+  "final_state": "test.context",
+  "merged": true,
+  "selected_candidate": "A",
+  "dev_rounds": 1,
+  "decisions": {
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 2,
+    "dev.final:reject": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 81563,
+    "completion_tokens": 25989,
+    "total_tokens": 107552,
+    "llm_calls": 18
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "scored_utc": "2026-12-03T04:22:38.102152+00:00",
+  "by_test": {
+    "test_I0_basic": "pass",
+    "test_I1_collapse_and_trim": "pass",
+    "test_I1_digits_kept": "pass",
+    "test_I2_transliterate_accents": "pass",
+    "test_I2_non_ascii_is_separator": "fail",
+    "test_I3_apostrophes_removed": "fail",
+    "test_I4_word_boundary": "fail",
+    "test_I4_long_first_word_cut": "pass",
+    "test_I4_none_is_unlimited": "pass",
+    "test_I4_invalid_max_length": "fail",
+    "test_I5_empty_result_rejected": "missing",
+    "test_I6_non_string": "pass",
+    "test_I7_ampersand": "fail"
+  },
+  "passed": 7,
+  "total": 13,
+  "seconds": 3.85,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 13, \"failures\": 8, \"errors\": 0}}}\n",
+    "stderr": "test_I0_basic (test_hidden_slug.HiddenSlug.test_I0_basic) ... ok\ntest_I1_collapse_and_trim (test_hidden_slug.HiddenSlug.test_I1_collapse_and_trim) ... ok\ntest_I1_digits_kept (test_hidden_slug.HiddenSlug.test_I1_digits_kept) ... ok\ntest_I2_non_ascii_is_separator (test_hidden_slug.HiddenSlug.test_I2_non_ascii_is_separator) ... FAIL\ntest_I2_transliterate_accents (test_hidden_slug.HiddenSlug.test_I2_transliterate_accents) ... ok\ntest_I3_apostrophes_removed (test_hidden_slug.HiddenSlug.test_I3_apostrophes_removed) ... FAIL\ntest_I4_invalid_max_length (test_hidden_slug.HiddenSlug.test_I4_invalid_max_length) ... FAIL\ntest_I4_long_first_word_cut (test_hidden_slug.HiddenSlug.test_I4_long_first_word_cut) ... ok\ntest_I4_none_is_unlimited (test_hidden_slug.HiddenSlug.test_I4_none_is_unlimited) ... ok\ntest_I4_word_boundary (test_hidden_slug.HiddenSlug.test_I4_word_boundary) ... FAIL\ntest_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) ... \n  test_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) (bad='!!!') ... FAIL\n  test_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) (bad='') ... FAIL\n  test_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) (bad='東京') ... FAIL\ntest_I6_non_string (test_hidden_slug.HiddenSlug.test_I6_non_string) ... ok\ntest_I7_ampersand (test_hidden_slug.HiddenSlug.test_I7_ampersand) ... FAIL\n\n======================================================================\nFAIL: test_I2_non_ascii_is_separator (test_hidden_slug.HiddenSlug.test_I2_non_ascii_is_separator)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 22, in test_I2_non_ascii_is_separator\n    self.assertEqual(slugify(\"a東b\"), \"a-b\")\nAssertionError: 'ab' != 'a-b'\n- ab\n+ a-b\n?  +\n\n\n======================================================================\nFAIL: test_I3_apostrophes_removed (test_hidden_slug.HiddenSlug.test_I3_apostrophes_removed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 25, in test_I3_apostrophes_removed\n    self.assertEqual(slugify(\"Don't Panic\"), \"dont-panic\")\nAssertionError: 'don-t-panic' != 'dont-panic'\n- don-t-panic\n?    -\n+ dont-panic\n\n\n======================================================================\nFAIL: test_I4_invalid_max_length (test_hidden_slug.HiddenSlug.test_I4_invalid_max_length)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 40, in test_I4_invalid_max_length\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_I4_word_boundary (test_hidden_slug.HiddenSlug.test_I4_word_boundary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 30, in test_I4_word_boundary\n    self.assertEqual(slugify(\"The quick brown fox\", max_length=14), \"the-quick\")\nAssertionError: 'the-quick-brow' != 'the-quick'\n- the-quick-brow\n?          -----\n+ the-quick\n\n\n======================================================================\nFAIL: test_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) (bad='!!!')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 45, in test_I5_empty_result_rejected\n    with self.subTest(bad=bad), self.assertRaises(ValueError):\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) (bad='')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 45, in test_I5_empty_result_rejected\n    with self.subTest(bad=bad), self.assertRaises(ValueError):\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_I5_empty_result_rejected (test_hidden_slug.HiddenSlug.test_I5_empty_result_rejected) (bad='東京')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 45, in test_I5_empty_result_rejected\n    with self.subTest(bad=bad), self.assertRaises(ValueError):\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_I7_ampersand (test_hidden_slug.HiddenSlug.test_I7_ampersand)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_slug.py\", line 54, in test_I7_ampersand\n    self.assertEqual(slugify(\"Salt & Pepper\"), \"salt-and-pepper\")\nAssertionError: 'salt-pepper' != 'salt-and-pepper'\n- salt-pepper\n+ salt-and-pepper\n?     ++++\n\n\n----------------------------------------------------------------------\nRan 13 tests in 0.077s\n\nFAILED (failures=8)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I3": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    },
+    "I4": {
+      "passed": 2,
+      "total": 4,
+      "met": false
+    },
+    "I5": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    },
+    "I6": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I7": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "files": {
+    "word_freq.py": "import re\nfrom collections import Counter\n\n\ndef top_words(text: str, n: int) -> list[tuple[str, int]]:\n    \"\"\"Return the *n* most common case-insensitive words in text.\n\n    Words are sequences of Unicode word characters, with punctuation used as\n    separators. Ties retain the order in which words first appear.\n    \"\"\"\n    words = re.findall(r\"\\b\\w+\\b\", text.lower())\n    return Counter(words).most_common(n)\n"
+  },
+  "notes": "Uses Counter for frequency ranking; matching is case-insensitive and ties follow first appearance."
+}

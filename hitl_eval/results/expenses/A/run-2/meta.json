@@ -1,0 +1,25 @@
+{
+  "task": "expenses",
+  "condition": "A",
+  "model": "gpt-6-luna",
+  "prompt": "Build an expense summarizer in Python. expenses.py must provide load_expenses(path), which reads a CSV file with the columns date, category and amount and returns a list of objects with attributes date (datetime.date), category (str) and amount (decimal.Decimal). summary.py must provide monthly_totals(expenses), which returns a dict mapping 'YYYY-MM' strings to dicts of category -> Decimal total. report.py must provide main(argv), where argv is [csv_path]; it prints a monthly report and returns the process exit code.",
+  "started_utc": "2026-12-01T22:38:05.789159+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "recovered_top_level_files": [
+    "summary.py"
+  ],
+  "notes": "",
+  "files": [
+    "expenses.py",
+    "summary.py"
+  ],
+  "finished_utc": "2026-12-01T22:38:16.005880+00:00",
+  "wall_seconds": 10.22,
+  "usage": {
+    "prompt_tokens": 186,
+    "completion_tokens": 1416,
+    "total_tokens": 1602,
+    "llm_calls": 1
+  }
+}

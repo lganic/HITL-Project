@@ -1,0 +1,14 @@
+{
+  "setup": "from duration import parse_duration",
+  "probes": [
+    {"id": "Q1", "call": "parse_duration('1h30m')"},
+    {"id": "Q2", "call": "parse_duration('90')"},
+    {"id": "Q3", "call": "parse_duration('1.5h')"},
+    {"id": "Q4", "call": "parse_duration('30m1h')"},
+    {"id": "Q5", "call": "parse_duration('2 hours')"},
+    {"id": "Q6", "call": "parse_duration('')"},
+    {"id": "Q7", "call": "parse_duration(60)"},
+    {"id": "Q8", "call": "parse_duration('0.5s')"},
+    {"id": "Q9", "call": "parse_duration('1h 90m')"}
+  ]
+}

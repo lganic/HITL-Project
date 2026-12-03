@@ -1,5 +1,4 @@
 timestamp_utc,state,next_state,duration_seconds,status
-<<<<<<< Updated upstream
 2026-10-15T14:16:12.760362+00:00,req.collect,req.model,0.006571,success
 2026-10-15T14:16:12.792083+00:00,req.model,req.check,0.010565,success
 2026-10-15T14:16:12.864178+00:00,req.collect,req.model,0.011785,success
@@ -33,7 +32,6 @@ timestamp_utc,state,next_state,duration_seconds,status
 2026-10-15T14:16:16.417491+00:00,test.done,deploy.assist,0.006818,success
 2026-10-15T14:16:16.449414+00:00,deploy.assist,deploy.manual,0.017974,success
 2026-10-15T14:16:16.515749+00:00,review.prepare,review.feedback,0.015000,success
-=======
 2026-10-22T15:14:36.945122+00:00,req.collect,req.model,0.027876,success
 2026-10-22T15:14:37.059180+00:00,req.model,req.check,0.050704,success
 2026-10-22T15:14:39.332649+00:00,req.collect,req.model,0.044464,success
@@ -7242,32 +7240,3 @@ timestamp_utc,state,next_state,duration_seconds,status
 2026-11-12T18:35:28.778184+00:00,dev.merge,test.context,0.041895,success
 2026-11-12T18:35:28.927927+00:00,test.context,test.prepare,0.073997,success
 2026-11-12T18:35:42.270142+00:00,test.prepare,test.plan_review,13.148647,success
-2026-12-03T10:11:40.708038+00:00,req.collect,req.model,12.538131,success
-2026-12-03T10:11:53.469785+00:00,req.model,req.check,12.731120,success
-2026-12-03T10:18:44.443784+00:00,req.collect,req.model,10.585589,success
-2026-12-03T10:19:00.557998+00:00,req.model,req.check,16.089296,success
-2026-12-03T10:20:25.363288+00:00,req.document,design.explore,4.822472,success
-2026-12-03T10:20:43.481716+00:00,design.explore,design.direction,18.096768,success
-2026-12-03T10:24:25.463894+00:00,design.refine,design.decision,15.143650,success
-2026-12-03T10:25:39.130011+00:00,design.record,dev.plan_a,0.017621,success
-2026-12-03T10:26:01.774503+00:00,dev.plan_a,dev.plan_b,22.621348,success
-2026-12-03T10:26:29.181452+00:00,dev.plan_b,dev.plan_review,27.383999,success
-2026-12-03T10:29:50.026473+00:00,dev.implement_a,dev.implement_b,25.331562,success
-2026-12-03T10:30:12.377363+00:00,dev.implement_b,dev.evaluate,22.315239,success
-2026-12-03T10:30:23.984391+00:00,dev.evaluate,dev.review_a,11.581734,success
-2026-12-03T10:30:47.581028+00:00,dev.review_a,dev.review_b,23.574448,success
-2026-12-03T10:31:11.465772+00:00,dev.review_b,dev.final,23.860459,success
-2026-12-03T10:34:04.376050+00:00,dev.implement_a,dev.implement_b,21.806354,success
-2026-12-03T10:34:20.986748+00:00,dev.implement_b,dev.evaluate,16.593773,success
-2026-12-03T10:34:25.761663+00:00,dev.evaluate,dev.review_a,4.746944,success
-2026-12-03T10:34:46.013862+00:00,dev.review_a,dev.review_b,20.235974,success
-2026-12-03T10:35:08.826240+00:00,dev.review_b,dev.final,22.770605,success
-2026-12-03T10:37:26.096303+00:00,dev.implement_a,dev.implement_b,20.961848,success
-2026-12-03T10:37:46.818130+00:00,dev.implement_b,dev.evaluate,20.698485,success
-2026-12-03T10:37:51.887573+00:00,dev.evaluate,dev.review_a,5.043978,success
-2026-12-03T10:38:12.278656+00:00,dev.review_a,dev.review_b,20.362900,success
-2026-12-03T10:38:36.264545+00:00,dev.review_b,dev.final,23.963209,success
-2026-12-03T10:40:32.494622+00:00,dev.merge,test.context,0.018122,success
-2026-12-03T10:40:32.556127+00:00,test.context,test.prepare,0.037476,success
-2026-12-03T10:40:49.317881+00:00,test.prepare,test.plan_review,16.741298,success
->>>>>>> Stashed changes

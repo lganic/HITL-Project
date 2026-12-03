@@ -1,0 +1,31 @@
+{
+  "task": "expenses",
+  "condition": "B",
+  "model": "gpt-6-luna",
+  "prompt": "Build an expense summarizer in Python. expenses.py must provide load_expenses(path), which reads a CSV file with the columns date, category and amount and returns a list of objects with attributes date (datetime.date), category (str) and amount (decimal.Decimal). summary.py must provide monthly_totals(expenses), which returns a dict mapping 'YYYY-MM' strings to dicts of category -> Decimal total. report.py must provide main(argv), where argv is [csv_path]; it prints a monthly report and returns the process exit code.",
+  "project": "prj_7cd3cf1f7ca640bca2f7",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\hitl_eval\\workspaces\\autopilot",
+  "through": "merge",
+  "started_utc": "2026-12-01T23:06:02.253801+00:00",
+  "human_active_seconds": 0.0,
+  "wall_seconds": 190.4,
+  "finished_utc": "2026-12-01T23:09:12.751829+00:00",
+  "ok": true,
+  "final_state": "test.context",
+  "merged": true,
+  "selected_candidate": "A",
+  "dev_rounds": 1,
+  "decisions": {
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 76146,
+    "completion_tokens": 24163,
+    "total_tokens": 100309,
+    "llm_calls": 12
+  }
+}

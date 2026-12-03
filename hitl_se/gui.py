@@ -13,6 +13,7 @@ import io
 import json
 import secrets
 import threading
+import time
 import webbrowser
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,7 +27,7 @@ from .providers import HTTPProvider
 from .runner import DockerRunner
 from .store import Store
 from .util import WorkflowError, validate_files
-from .workflows import GATES, WORKFLOWS
+from .workflows import CHECKPOINTS, GATES, STEPS, WORKFLOWS
 
 
 class ControlRoom:
@@ -88,7 +89,10 @@ class ControlRoom:
         with self.lock:
             jobs = {p: copy.deepcopy(j) for (m, p), j in self.jobs.items() if m == mode}
         result = {'projects': store.projects(), 'jobs': jobs, 'actor': self.actor,
-                  'workflows': WORKFLOWS, 'human_states': list(GATES), 'mode': mode}
+                  'workflows': WORKFLOWS, 'human_states': list(GATES), 'mode': mode, 'now': time.time(),
+                  'guide': {'steps': {s: {'actor': a, 'doing': t} for s, (a, t) in STEPS.items()},
+                            'checkpoints': CHECKPOINTS,
+                            'routes': {s: {'approve': g.approve, 'reject': g.reject, 'modify': g.modify} for s, g in GATES.items()}}}
         if project:
             # One read transaction gives a consistent project/gate/artifact view while workers advance.
             with store.connection() as conn:
@@ -99,7 +103,7 @@ class ControlRoom:
                 gate = decode(row, ('proposal',)) if row else None
                 artifacts = [dict(r) for r in conn.execute('SELECT id,kind,version,producer,hash,iteration,created FROM artifacts WHERE project=? ORDER BY rowid', (project,))]
                 events = [decode(r, ('payload',)) for r in conn.execute('SELECT * FROM events WHERE project=? ORDER BY id', (project,))]
-            result.update(project=p, gate=gate, artifacts=artifacts, events=events)
+            result.update(project=p, gate=gate, artifacts=artifacts, events=events, rewind=store.rewind_target(project))
         return result
 
     def create(self, mode, name, goal):
@@ -110,7 +114,7 @@ class ControlRoom:
         return {'project': store.create(name, goal, store.keyfile.read_text().strip())}
 
     def start(self, mode, project, operation, args):
-        if operation not in {'run', 'step', 'decide', 'recover', 'rework'}:
+        if operation not in {'run', 'step', 'decide', 'recover', 'rework', 'rewind'}:
             raise WorkflowError('Unknown operation')
         with self.lock:
             key = (mode, project)
@@ -118,15 +122,21 @@ class ControlRoom:
                 raise WorkflowError('This project already has work in progress')
             engine = self.engine(mode)
             engine.store.project(project)
-            job = {'status': 'running', 'operation': operation, 'state': None, 'error': None, 'result': None}
+            started = time.time()
+            job = {'status': 'running', 'operation': operation, 'state': None, 'error': None, 'result': None,
+                   'started': started, 'step_started': started, 'steps': []}
             self.jobs[key] = job
+            def progress(state):
+                # Each call starts a step; the previous step has just finished.
+                with self.lock:
+                    moment = time.time()
+                    if job['state']:
+                        job['steps'].append({'state': job['state'], 'seconds': round(moment - job['step_started'], 1)})
+                    job.update(state=state, step_started=moment)
             def work():
                 try:
                     credential = engine.store.keyfile.read_text().strip()
                     if operation == 'run':
-                        def progress(state):
-                            with self.lock:
-                                job['state'] = state
                         value = engine.run(project, on_step=progress)
                         value = {'status': value['status']}
                     elif operation == 'step':
@@ -134,6 +144,13 @@ class ControlRoom:
                     elif operation == 'decide':
                         value = engine.decide(project, args['gate'], args['digest'], args['action'],
                                               args['feedback'], args.get('payload', {}), args['actor'], credential)
+                        # Optional convenience: carry on to the next checkpoint. The engine still stops at every gate.
+                        if args.get('continue') is True and args['action'] != 'info':
+                            with self.lock:
+                                job['operation'] = 'run'
+                            value = {'decision': value, 'status': engine.run(project, on_step=progress)['status']}
+                    elif operation == 'rewind':
+                        value = engine.rewind(project, args.get('actor') or self.actor, credential)
                     elif operation == 'recover':
                         value = engine.recover(project, credential)
                     else:
@@ -147,6 +164,15 @@ class ControlRoom:
             # Non-daemon workers finish bounded operations if the server stops normally.
             threading.Thread(target=work, name=f'hitl-{operation}-{project}', daemon=False).start()
         return {'started': True}
+
+    def delete(self, mode, project):
+        store = self.store(mode)
+        with self.lock:
+            if self.jobs.get((mode, project), {}).get('status') == 'running':
+                raise WorkflowError('This project has work in progress; wait for it to stop before deleting')
+            store.delete(project, store.keyfile.read_text().strip())
+            self.jobs.pop((mode, project), None)
+        return {'deleted': project}
 
     def download(self, mode, project, kind):
         engine = self.engine(mode)
@@ -260,6 +286,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = app.create(body['mode'], body['name'], body.get('goal', ''))
             elif path == '/api/action':
                 result = app.start(body['mode'], body['project'], body['operation'], body)
+            elif path == '/api/delete':
+                result = app.delete(body['mode'], body['project'])
             elif path == '/api/config':
                 result = app.save_config(body['config'], body.get('api_key', ''))
             else:

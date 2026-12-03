@@ -1,0 +1,24 @@
+{
+  "task": "slugify",
+  "condition": "A_spec",
+  "model": "gpt-6-luna",
+  "prompt": "Create slug.py with a function slugify(title, max_length=None) that turns an article title into a URL slug string.\n\nDetailed requirements:\n- **I1**: The slug is lowercase ASCII letters and digits, with words joined by\n  a single hyphen. Any run of other characters becomes one hyphen. The slug\n  never starts or ends with a hyphen.\n- **I2**: Accented Latin letters become plain ASCII (`é`→`e`, `ñ`→`n`, `ü`→`u`).\n  Characters with no ASCII equivalent, such as CJK or emoji, act as separators.\n- **I3**: Apostrophes (`'` and `’`) are removed without adding a separator:\n  `Don't Panic` → `dont-panic`.\n- **I4**: `max_length` cuts the slug at a word boundary. The result is at most\n  `max_length` characters, never ends with a hyphen, and never cuts a word,\n  unless the first word alone is too long, in which case that word is cut.\n  `None` means no limit. A `max_length` below 1 raises `ValueError`.\n- **I5**: If nothing usable is left (for example `\"!!!\"`, `\"\"` or `\"東京\"`),\n  raise `ValueError`. Never return an empty slug.\n- **I6**: A non-string title raises `TypeError`.\n- **I7**: `&` becomes the word `and`: `Salt & Pepper` → `salt-and-pepper`,\n  `R&D` → `r-and-d`.",
+  "started_utc": "2026-12-01T23:00:31.318194+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "ignored_non_file_keys": [
+    "notes"
+  ],
+  "notes": "Uses Unicode NFKD normalization and casefolding, removes combining marks, and treats remaining non-ASCII characters as separators. Length limits preserve word boundaries except when the first word itself is too long.",
+  "files": [
+    "slug.py"
+  ],
+  "finished_utc": "2026-12-01T23:00:44.218340+00:00",
+  "wall_seconds": 12.9,
+  "usage": {
+    "prompt_tokens": 416,
+    "completion_tokens": 1695,
+    "total_tokens": 2111,
+    "llm_calls": 1
+  }
+}

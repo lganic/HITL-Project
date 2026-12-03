@@ -1,0 +1,18 @@
+gate_state,action,selection,latency_seconds,feedback,category,caught_intent_ids
+req.check,modify,,115.026,Explicitly state that single braces outside the placeholders are kept as is. For instance {x} is kept untouched.,requirement correction,I1
+req.check,modify,,97.75,We should be HTML escaping the output by default. Only apply escaping to placeholder values. Template text outside placeholders is never escaped. The |safe filter should turn off the HTML escaping.,requirement correction,I4
+req.check,modify,,60.068,make sure that whitespace inside the braces is ignored. (`{{name}}` and `{{   name   }}` both work),requirement correction,I1
+req.check,modify,,76.529,we should be supporting dotted names. For instance user.name looks up ['user']['name'],requirement correction,I2
+req.check,modify,,49.78,"Add the title filter. We should support upper, lower, title, and safe filters",requirement correction,I5
+req.check,modify,,58.704,"non strings should be converted with str(...) except for none, which should return as an empty string.",requirement correction,I6
+req.check,modify,,68.588,"Make sure that filters are run before escaping. `{{ s|upper }}` on `<b>` gives `&lt;B&gt;`, and `{{ s|upper|safe }}` gives `<B>`",requirement correction,I8
+req.check,approve,,46.072,looks good,rubber stamp,NA
+design.direction,approve,pure-library,103.957,pure library likely best for this scale,rubber stamp,NA
+design.decision,approve,pure-library,79.693,looks good,rubber stamp,NA
+dev.plan_review,modify,,101.458,Use pytest for automated testing.,design correction,NA
+dev.plan_review,approve,B,117.269,Plan B is more structured. Better.,design correction,NA
+dev.final,modify,,255.24,Both methods had failing tests. Correct them.,design correction,NA
+dev.final,modify,,96.847,"both deliberately leave apostrophes unescaped when the `title` filter is present, despite the requirement to use `html.escape(..., quote=True)` for every placeholder unless `safe` is present.",design correction,NA
+dev.final,reject,,125.846,"The locked tests expect apostrophes to remain unescaped in title-filter examples, which conflicts with the approved escaping contract; this implementation follows the contract and will not match those expectations.",design correction,NA
+dev.plan_review,approve,A,57.101,Plan A more thought out. Go with that.,rubber stamp,NA
+dev.final,approve,A,43.612,I agree. A better,rubber stamp,NA

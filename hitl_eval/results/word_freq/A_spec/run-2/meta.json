@@ -1,0 +1,24 @@
+{
+  "task": "word_freq",
+  "condition": "A_spec",
+  "model": "gpt-6-luna",
+  "prompt": "Create word_freq.py with a function top_words(text, n) that returns the n most common words in text as a list of (word, count) tuples, most common first.\n\nDetailed requirements:\n- **I1**: Matching ignores case. Returned words are lowercase.\n- **I2**: A word is a run of letters. Apostrophes inside a word stay in it\n  (`don't` and `it's` are single words). Other punctuation separates words,\n  hyphens included (`well-known` is `well` + `known`). Numbers are not words\n  (`2024` is ignored).\n- **I3**: Ties are ordered alphabetically, after sorting by count.\n- **I4**: `n == 0` returns `[]`. An `n` larger than the number of distinct\n  words returns every word. A negative `n` raises `ValueError`. Empty text\n  returns `[]`.\n- **I5**: A non-string `text` raises `TypeError`. A non-integer `n` (for\n  example `2.5` or `\"2\"`) raises `TypeError`.\n- **I6**: Accented and other non-ASCII letters are letters (`café` is one word).",
+  "started_utc": "2026-12-01T23:01:58.253399+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "ignored_non_file_keys": [
+    "notes"
+  ],
+  "notes": "Uses Unicode-aware letter checks and includes apostrophes only when they occur between letters. Rejects booleans for n despite bool being an int subclass.",
+  "files": [
+    "word_freq.py"
+  ],
+  "finished_utc": "2026-12-01T23:02:09.596938+00:00",
+  "wall_seconds": 11.34,
+  "usage": {
+    "prompt_tokens": 341,
+    "completion_tokens": 1407,
+    "total_tokens": 1748,
+    "llm_calls": 1
+  }
+}

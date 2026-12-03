@@ -1,0 +1,9 @@
+gate_state,action,selection,latency_seconds,feedback,category,caught_intent_ids
+req.check,modify,,86.662,we should do long and short forms of units. Ie d / day / days,requirement correction,I1
+req.check,modify,,92.805,"bare integers should be interpreted as seconds. for example ""90"" returns 90",requirement correction,I3
+req.check,modify,,157.81,"Decimal numbers should be allowed. 1.5h is 5400, 0.5m is 30 etc. If the total is not a whole number of seconds (i.e. 0.5s) raise a value error.",requirement correction,I4
+req.check,approve,,67.229,looks good,rubber stamp,NA
+design.direction,approve,pure-library,106.492,pure library is better for this scale.,rubber stamp,NA
+design.decision,approve,pure-library,41.308,pure library is the more thought out plan here.,rubber stamp,NA
+dev.plan_review,approve,B,2361.22,looks good,rubber stamp,NA
+dev.final,approve,B,135.401,B Implementation looks better.,rubber stamp,NA

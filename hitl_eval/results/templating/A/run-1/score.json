@@ -1,0 +1,81 @@
+{
+  "scored_utc": "2026-12-03T04:23:04.492639+00:00",
+  "by_test": {
+    "test_I0_basic": "pass",
+    "test_I0_multiple_placeholders": "pass",
+    "test_I1_whitespace_optional": "pass",
+    "test_I1_single_braces_untouched": "pass",
+    "test_I2_dotted_dict": "pass",
+    "test_I2_dotted_attribute": "fail",
+    "test_I2_deep_mixed": "fail",
+    "test_I3_missing_raises_with_name": "fail",
+    "test_I3_missing_top_level": "fail",
+    "test_I4_escaped_by_default": "fail",
+    "test_I4_safe_filter": "error",
+    "test_I4_template_text_not_escaped": "pass",
+    "test_I5_filters": "pass",
+    "test_I5_chained_with_spaces": "pass",
+    "test_I5_unknown_filter": "pass",
+    "test_I6_non_strings": "pass",
+    "test_I6_none_is_empty": "pass",
+    "test_I7_unterminated": "fail",
+    "test_I7_empty_placeholder": "pass",
+    "test_I8_filters_before_escaping": "fail"
+  },
+  "passed": 12,
+  "total": 20,
+  "seconds": 2.99,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 20, \"failures\": 7, \"errors\": 1}}}\n",
+    "stderr": "test_I0_basic (test_hidden_templating.HiddenTemplating.test_I0_basic) ... ok\ntest_I0_multiple_placeholders (test_hidden_templating.HiddenTemplating.test_I0_multiple_placeholders) ... ok\ntest_I1_single_braces_untouched (test_hidden_templating.HiddenTemplating.test_I1_single_braces_untouched) ... ok\ntest_I1_whitespace_optional (test_hidden_templating.HiddenTemplating.test_I1_whitespace_optional) ... ok\ntest_I2_deep_mixed (test_hidden_templating.HiddenTemplating.test_I2_deep_mixed) ... FAIL\ntest_I2_dotted_attribute (test_hidden_templating.HiddenTemplating.test_I2_dotted_attribute) ... FAIL\ntest_I2_dotted_dict (test_hidden_templating.HiddenTemplating.test_I2_dotted_dict) ... ok\ntest_I3_missing_raises_with_name (test_hidden_templating.HiddenTemplating.test_I3_missing_raises_with_name) ... FAIL\ntest_I3_missing_top_level (test_hidden_templating.HiddenTemplating.test_I3_missing_top_level) ... FAIL\ntest_I4_escaped_by_default (test_hidden_templating.HiddenTemplating.test_I4_escaped_by_default) ... FAIL\ntest_I4_safe_filter (test_hidden_templating.HiddenTemplating.test_I4_safe_filter) ... ERROR\ntest_I4_template_text_not_escaped (test_hidden_templating.HiddenTemplating.test_I4_template_text_not_escaped) ... ok\ntest_I5_chained_with_spaces (test_hidden_templating.HiddenTemplating.test_I5_chained_with_spaces) ... ok\ntest_I5_filters (test_hidden_templating.HiddenTemplating.test_I5_filters) ... ok\ntest_I5_unknown_filter (test_hidden_templating.HiddenTemplating.test_I5_unknown_filter) ... ok\ntest_I6_non_strings (test_hidden_templating.HiddenTemplating.test_I6_non_strings) ... ok\ntest_I6_none_is_empty (test_hidden_templating.HiddenTemplating.test_I6_none_is_empty) ... ok\ntest_I7_empty_placeholder (test_hidden_templating.HiddenTemplating.test_I7_empty_placeholder) ... ok\ntest_I7_unterminated (test_hidden_templating.HiddenTemplating.test_I7_unterminated) ... FAIL\ntest_I8_filters_before_escaping (test_hidden_templating.HiddenTemplating.test_I8_filters_before_escaping) ... FAIL\n\n======================================================================\nERROR: test_I4_safe_filter (test_hidden_templating.HiddenTemplating.test_I4_safe_filter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 46, in test_I4_safe_filter\n    self.assertEqual(render(\"{{ x|safe }}\", {\"x\": \"<b>hi</b>\"}), \"<b>hi</b>\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 85, in render\n    return _PLACEHOLDER.sub(replace, template)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 82, in replace\n    value = _apply_filter(filter_name, value)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 54, in _apply_filter\n    raise ValueError(f\"Unknown template filter: {name}\")\nValueError: Unknown template filter: safe\n\n======================================================================\nFAIL: test_I2_deep_mixed (test_hidden_templating.HiddenTemplating.test_I2_deep_mixed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 30, in test_I2_deep_mixed\n    self.assertEqual(render(\"{{ a.b.c }}\", context), \"deep\")\nAssertionError: '' != 'deep'\n+ deep\n\n\n======================================================================\nFAIL: test_I2_dotted_attribute (test_hidden_templating.HiddenTemplating.test_I2_dotted_attribute)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 26, in test_I2_dotted_attribute\n    self.assertEqual(render(\"{{ user.name }}\", {\"user\": SimpleNamespace(name=\"Bo\")}), \"Bo\")\nAssertionError: '' != 'Bo'\n+ Bo\n\n\n======================================================================\nFAIL: test_I3_missing_raises_with_name (test_hidden_templating.HiddenTemplating.test_I3_missing_raises_with_name)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 33, in test_I3_missing_raises_with_name\n    with self.assertRaises(KeyError) as cm:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: KeyError not raised\n\n======================================================================\nFAIL: test_I3_missing_top_level (test_hidden_templating.HiddenTemplating.test_I3_missing_top_level)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 38, in test_I3_missing_top_level\n    with self.assertRaises(KeyError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: KeyError not raised\n\n======================================================================\nFAIL: test_I4_escaped_by_default (test_hidden_templating.HiddenTemplating.test_I4_escaped_by_default)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 42, in test_I4_escaped_by_default\n    self.assertEqual(render(\"{{ x }}\", {\"x\": '<b>Tom & \"Jerry\"</b>'}),\nAssertionError: '<b>Tom & \"Jerry\"</b>' != '&lt;b&gt;Tom &amp; &quot;Jerry&quot;&lt;/b&gt;'\n- <b>Tom & \"Jerry\"</b>\n+ &lt;b&gt;Tom &amp; &quot;Jerry&quot;&lt;/b&gt;\n\n\n======================================================================\nFAIL: test_I7_unterminated (test_hidden_templating.HiddenTemplating.test_I7_unterminated)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 70, in test_I7_unterminated\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_I8_filters_before_escaping (test_hidden_templating.HiddenTemplating.test_I8_filters_before_escaping)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 78, in test_I8_filters_before_escaping\n    self.assertEqual(render(\"{{ s|upper }}\", {\"s\": \"<b>\"}), \"&lt;B&gt;\")\nAssertionError: '<B>' != '&lt;B&gt;'\n- <B>\n+ &lt;B&gt;\n\n\n----------------------------------------------------------------------\nRan 20 tests in 0.060s\n\nFAILED (failures=7, errors=1)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I3": {
+      "passed": 0,
+      "total": 2,
+      "met": false
+    },
+    "I4": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I5": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I8": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    }
+  }
+}

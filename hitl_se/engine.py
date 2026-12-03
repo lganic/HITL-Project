@@ -2,17 +2,19 @@ from __future__ import annotations
 
 import copy
 import difflib
+import re
 import time
 
 from .step_timing import record_step
 
 from .agents import CATALOG, search_catalog
-from .policy import ToolBroker, inspect_policy, scope_for_testing
+from .policy import RECIPES, ToolBroker, inspect_policy, scope_for_testing
 from .util import WorkflowError, digest, validate_files
 from .workflows import GATES, STATES, TEST_STAGES
 
 GATE_REFS = {
-    "req.clarify": ["collected"], "req.check": ["collected", "model"],
+    # The model supersedes the Collector's draft; showing both resurfaces already-answered questions.
+    "req.clarify": ["collected"], "req.check": ["model"],
     "design.direction": ["srs", "design_options", "design_refined", "design_search", "design_observations"],
     "design.decision": ["srs", "design_refined", "design_observations"],
     "dev.plan_review": ["srs", "adr", "main", "plan_a", "plan_b"],
@@ -40,7 +42,10 @@ class Engine:
 
     def common(self, p, *keys):
         d = p["data"]
-        context = {"task": d["seed"], "iteration": p["iteration"], "human_feedback": d["feedback"][-12:]}
+        # Recent feedback plus every requirements-phase answer, so early stakeholder answers are never dropped.
+        feedback, recent = d["feedback"], len(d["feedback"]) - 12
+        human = [f for i, f in enumerate(feedback) if i >= recent or str(f.get("state", "")).startswith("req.")]
+        context = {"task": d["seed"], "iteration": p["iteration"], "human_feedback": human}
         for key in keys:
             if key in d:
                 context[key] = self.ref(d[key])
@@ -54,14 +59,14 @@ class Engine:
         d, state = p["data"], p["state"]
         spec = GATES[state]
         refs = [self.ref(d[k]) for k in GATE_REFS[state] if isinstance(d.get(k), str)]
-        risks = [risk for r in refs for risk in r["content"].get("risks", [])]
+        risks = list(dict.fromkeys(risk for r in refs for risk in r["content"].get("risks", [])))
         web_files = sorted({name for r in refs for name in r["content"].get("files", {})
                             if name.endswith((".html", ".css", ".js", ".mjs", ".svg"))})
         if web_files:
             risks.append("Python checks do not parse or run these web files: " + ", ".join(web_files)
                          + ". Inspect them and test browser behavior before accepting.")
         proposals = {
-            "req.clarify": "Answer the Collector's open questions before requirements modeling.",
+            "req.clarify": "Answer the Collector's blocking questions, then proceed to requirements modeling with the listed assumptions.",
             "req.check": "Accept this exact requirements model as the structured SRS input.",
             "design.direction": "Select or correct the architectural direction for refinement.",
             "design.decision": "Select the refined architecture to record in an accepted ADR.",
@@ -82,11 +87,31 @@ class Engine:
                     "routes": {"approve": spec.approve, "reject": spec.reject, "modify": spec.modify},
                     "human_feedback": d["feedback"][-3:], "required_input": "Explain your decision in feedback."}
         if state == "req.clarify":
-            proposal["required_input"] = "Answer the Collector's questions in feedback."
+            proposal["required_input"] = ("Answer the questions you care about in feedback. Approve to proceed to modeling: unanswered questions "
+                                          "become assumptions you can still correct at the requirements check. Modify to have the Collector revise using your answers.")
         if state in {"design.direction", "design.decision"}:
             key = "design_refined" if d.get("direction_refined") or state == "design.decision" else "design_options"
             proposal["selection_options"] = [o["id"] for o in self.payload(p, key)["options"]]
             proposal["required_input"] = 'Approve with payload {"selection":"option ID"}; supply your rationale in feedback.'
+        if state == "design.direction" and d.get("direction_refined"):
+            # A feedback round: show what the Refiner changed, and route approval to the final decision as decide() does.
+            before = {o["id"]: o for o in self.payload(p, "design_options")["options"]}
+            after = self.payload(p, "design_refined")["options"]
+            last = next((f for f in reversed(d["feedback"]) if str(f.get("state", "")).startswith("design.")), {})
+            proposal["revision"] = {"your_feedback": last.get("text", ""),
+                                    "changed": [o["id"] for o in after if o["id"] in before and o != before[o["id"]]],
+                                    "unchanged": [o["id"] for o in after if before.get(o["id"]) == o],
+                                    "added": [o["id"] for o in after if o["id"] not in before],
+                                    "dropped": [i for i in before if i not in {o["id"] for o in after}]}
+            proposal["proposal"] = "The Refiner revised the options using your feedback. Select the direction to take to the final decision, or modify again."
+            proposal["routes"] = {**proposal["routes"], "approve": "design.decision"}
+        if state == "dev.final":
+            shared = sorted(self.failed_tests(self.payload(p, "evidence_a")) & self.failed_tests(self.payload(p, "evidence_b")))
+            if shared:
+                # Identical failures in two independent candidates usually mean the locked test is wrong.
+                proposal["shared_failures"] = shared
+                proposal["risks"].insert(0, "Both candidates fail the same locked test(s): " + ", ".join(shared) + ". "
+                                         "If the test itself is wrong, Reject so the planners correct it: Request modifications keeps the same locked tests.")
         if state in {"dev.plan_review", "dev.final"}:
             proposal["execution_scope"] = self.dev_scope(p, next_round=state == "dev.final")
             proposal["evaluation_policy"] = inspect_policy("python_checks")
@@ -99,7 +124,12 @@ class Engine:
         if state == "test.policy":
             action = self.payload(p, "test_action")
             proposal.update(execution_scope=action["scope"], policy=action["policy"], proposal=action["proposal"]["summary"], rationale=action["proposal"]["rationale"])
+            proposal["risks"] = list(action["proposal"]["risks"]) or ["Agent outputs and tests can omit important cases; inspect the evidence."]
+            proposal["evidence_status"] = self.evidence_status(p)
             proposal["required_input"] = "Approve only the exact tool, code bundle and sandbox scope shown; a policy denial cannot be overridden."
+            if not action["policy"]["allowed"]:
+                proposal["risks"].insert(0, "Policy denies this action, so it cannot run. Reject it so the agent proposes an allowed recipe.")
+                proposal["required_input"] = "Policy denied this action. Reject (or modify) so the agent proposes an allowed recipe; approval is impossible."
         if state == "test.verify":
             proposal["test_evidence"] = [self.ref(x) for x in d.get("test_evidence", [])]
             proposal["measured_checks_pass"] = self.has_passing_evidence(p)
@@ -164,7 +194,10 @@ class Engine:
             return next_state, d, outputs
 
         if state == "req.collect":
-            result = agent("collected", "collector", self.common(p, "previous_srs"))
+            context = self.common(p, "previous_srs")
+            if "collected" in d:
+                context["previous_collection"] = self.ref(d["collected"])
+            result = agent("collected", "collector", context)
             return done("req.clarify" if result["questions"] else "req.model")
         if state == "req.model":
             agent("model", "modeler", self.common(p, "collected", "previous_srs"))
@@ -200,10 +233,17 @@ class Engine:
             side = state[-1]
             if side == "a":
                 d["dev_base"] = d["main"]
-                for key in ("plan_a", "plan_b", "candidate_a", "candidate_b", "evidence_a", "evidence_b", "review_a", "review_b", "candidate_diff"):
+                # Each planner may revise its own earlier plan (never the sibling's) after human feedback.
+                for s in ("a", "b"):
+                    if "plan_" + s in d:
+                        d["previous_plan_" + s] = d["plan_" + s]
+                for key in ("plan_a", "plan_b", "candidate_a", "candidate_b", "evidence_a", "evidence_b", "review_a", "review_b", "candidate_diff",
+                            "previous_evidence_a", "previous_evidence_b"):
                     d.pop(key, None)
             # No sibling plan is in either context.
             ctx = self.common(p, "srs", "adr", "main")
+            if "previous_plan_" + side in d:
+                ctx["own_previous_plan"] = self.ref(d["previous_plan_" + side])
             agent("plan_" + side, "planner_" + side, ctx)
             return done("dev.plan_b" if side == "a" else "dev.plan_review")
         if state in {"dev.implement_a", "dev.implement_b"}:
@@ -213,6 +253,9 @@ class Engine:
             ctx["locked_acceptance_tests"] = d["dev_tests"]
             if "candidate_" + side in d:
                 ctx["own_previous_candidate"] = self.ref(d["candidate_" + side])
+                # Only this side's own measured failures: the sibling's evidence stays private.
+                if "previous_evidence_" + side in d:
+                    ctx["own_previous_evidence"] = self.ref(d["previous_evidence_" + side])
             result = self.agents.run("implementer_" + side, ctx)
             files = dict(self.payload(p, "dev_base")["files"])
             files.update(result["files"])
@@ -252,7 +295,7 @@ class Engine:
             d["test_evidence"] = []
             return done("test.prepare")
         if state == "test.prepare":
-            plan = agent("test_plan", "test_planner", self.common(p, "test_context", "main", "srs"))
+            plan = agent("test_plan", "test_planner", {**self.common(p, "test_context", "main", "srs"), "allowed_recipes": RECIPES})
             files = dict(self.payload(p, "main")["files"])
             if set(files) & set(plan["test_files"]):
                 raise WorkflowError("Independent test additions may not overwrite existing files")
@@ -264,7 +307,9 @@ class Engine:
                 d.pop(key, None)
             return done("test.plan_review")
         if state == "test.propose":
-            result = self.agents.run("test_proposer", {**self.common(p, "test_plan", "test_bundle", "test_result", "test_summary"), "allowed_recipes": ["static_analysis", "python_tests", "python_checks"]})
+            result = self.agents.run("test_proposer", {**self.common(p, "test_plan", "test_bundle", "test_result", "test_summary"),
+                                                       "allowed_recipes": list(RECIPES), "recipe_descriptions": RECIPES,
+                                                       "evidence_status": self.evidence_status(p)})
             bundle = self.store.artifact(d["test_bundle"])
             scope = scope_for_testing(bundle["id"], bundle["hash"], result["tool"], self.runner.fingerprint())
             signals = []
@@ -291,7 +336,8 @@ class Engine:
             d["failure_count"] = 0 if result["passed"] else d.get("failure_count", 0) + 1
             return done("test.summarize")
         if state == "test.summarize":
-            agent("test_summary", "test_summarizer", self.common(p, "test_plan", "test_action", "test_result"))
+            agent("test_summary", "test_summarizer", {**self.common(p, "test_plan", "test_action", "test_result"),
+                                                      "evidence_status": self.evidence_status(p)})
             return done("test.log")
         if state == "test.log":
             summary = self.payload(p, "test_summary")
@@ -304,13 +350,16 @@ class Engine:
             if signals:
                 d.update(interventions=signals, test_review_mode="plan")
                 return done("test.plan_review")
-            if summary["next"] == "complete" and self.has_passing_evidence(p):
+            # Once the current bundle has passing tests and static analysis, re-running the same fixed
+            # recipes on unchanged files cannot add evidence; request completion (the human still verifies).
+            if self.has_passing_evidence(p):
                 return done("test.completion")
             return done("test.propose")
         if state == "test.completion":
             if not self.has_passing_evidence(p):
                 raise WorkflowError("Completion requires passing tests and static checks for the current bundle")
-            agent("test_completion", "completion", {**self.common(p, "test_plan", "test_bundle", "test_summary"), "execution_evidence": [self.ref(x) for x in d["test_evidence"]]})
+            # test_action is included because test_summary cites it; omitting it makes that citation "unknown" here.
+            agent("test_completion", "completion", {**self.common(p, "test_plan", "test_action", "test_bundle", "test_summary"), "execution_evidence": [self.ref(x) for x in d["test_evidence"]]})
             return done("test.verify")
         if state == "test.done":
             emit("test_signoff", {"approval": d["testing_decision"], "main": d["main"], "bundle": d["test_bundle"], "evidence": d["test_evidence"], "stage": 11})
@@ -326,11 +375,29 @@ class Engine:
         raise WorkflowError("State has no executable handler: " + state)
 
     @staticmethod
+    def failed_tests(evidence):
+        """unittest names reported as FAIL/ERROR in raw output (display aid; the pass/fail verdict comes from the harness)."""
+        text = (evidence.get("stdout") or "") + "\n" + (evidence.get("stderr") or "")
+        return {m.group(1) for m in re.finditer(r"^(?:FAIL|ERROR): (\w+) \(", text, re.M)}
+
+    @staticmethod
     def evidence_passes(evidence):
         checks = evidence.get("checks", {})
         return evidence.get("passed") is True and all(checks.get(c, {}).get("passed") is True for c in ("static_analysis", "python_tests")) and checks["python_tests"].get("tests_run", 0) > 0
 
+    def evidence_status(self, p):
+        """What the testing agents need to know: which required checks already passed on the current bundle."""
+        checks = self.current_checks(p)
+        status = {key: "passed" if checks.get(key) is True else "failed" if key in checks else "not run"
+                  for key in ("static_analysis", "python_tests")}
+        return {**status, "completion_ready": all(v == "passed" for v in status.values()),
+                "note": "static_analysis parses every Python file (the compilation check); python_tests runs unittest discovery; python_checks runs both."}
+
     def has_passing_evidence(self, p):
+        checks = self.current_checks(p)
+        return all(checks.get(key) is True for key in ("static_analysis", "python_tests"))
+
+    def current_checks(self, p):
         checks = {}
         for identifier in p["data"].get("test_evidence", []):
             report = self.store.artifact(identifier)["payload"]
@@ -341,7 +408,7 @@ class Engine:
                 checks[key] = report.get("checks", {}).get(key, {}).get("passed") is True and report.get("stopped") is None and report.get("exit_code") in (0, 1)
                 if key == "python_tests":
                     checks[key] = checks[key] and report.get("checks", {}).get(key, {}).get("tests_run", 0) > 0
-        return all(checks.get(key) is True for key in ("static_analysis", "python_tests"))
+        return checks
 
     def decide(self, project, gate_id, proposal_digest, action, feedback, payload, actor, token):
         self.store.authenticate(token)
@@ -375,6 +442,8 @@ class Engine:
                 else:
                     d.update(design_choice=selection, design_reason=feedback, architecture_decision="@decision")
             elif state == "design.decision":
+                # The Refiner follows human_direction: carry this correction there, not only in history.
+                d["design_direction"] = {**d.get("design_direction", {}), "feedback": feedback}
                 d["design_feedback_loop"] = True
             elif action == "modify":
                 d["design_direction"] = {"feedback": feedback}
@@ -408,6 +477,9 @@ class Engine:
                 if payload.get("allow_evaluation") is not True:
                     raise WorkflowError("Modification must renew bounded evaluation permission")
                 d.update(dev_round=d["dev_round"] + 1, eval_scope=gate["proposal"]["execution_scope"], evaluation_decision="@decision")
+                for side in ("a", "b"):
+                    if "evidence_" + side in d:
+                        d["previous_evidence_" + side] = d["evidence_" + side]
                 for key in ("evidence_a", "evidence_b", "review_a", "review_b", "candidate_diff"):
                     d.pop(key, None)
         if state == "test.plan_review" and action == "approve":
@@ -452,6 +524,19 @@ class Engine:
                     self.runner.cancel(execution["id"])
         next_state = {"dev.evaluate": "dev.plan_review", "test.execute": "test.policy"}.get(p["state"], p["state"])
         self.store.recover(project, token, next_state)
+
+    def rewind(self, project, actor, token):
+        """Undo the latest approve/reject/modify and reopen the checkpoint where it was made."""
+        self.store.authenticate(token)
+        p = self.store.project(project)
+        if p["status"] == "running" and (p["lease_until"] or 0) > time.time():
+            raise WorkflowError("Agents are still working; wait for them to stop before rewinding")
+        for execution in self.store.executions(project):
+            if execution["status"] == "running":
+                self.runner.cancel(execution["id"])
+        undone = self.store.rewind(project, actor, token)
+        self.step(project)
+        return undone
 
     def source_rework(self, project, feedback, token):
         if not feedback.strip():

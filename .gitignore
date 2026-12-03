@@ -8,3 +8,4 @@ human.key
 *.egg-info/
 build/
 dist/
+dumb.txt

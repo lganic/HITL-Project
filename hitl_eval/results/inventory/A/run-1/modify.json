@@ -1,0 +1,22 @@
+{
+  "participant": "p1",
+  "started_utc": "2026-12-02T19:02:36.769724+00:00",
+  "started_epoch": 1796238156.769758,
+  "finished_utc": "2026-12-02T19:24:19.244991+00:00",
+  "seconds": 1302.5,
+  "gave_up": false,
+  "change": {
+    "passed": 1,
+    "total": 6,
+    "by_test": {
+      "test_C1_history_in_order": "error",
+      "test_C1_unknown_sku_history_empty": "pass",
+      "test_C2_history_persisted": "fail",
+      "test_C3_failed_operations_not_recorded": "fail",
+      "test_C4_cli_history": "fail",
+      "test_C5_show_unchanged": "fail"
+    }
+  },
+  "regressions": [],
+  "scored_utc": "2026-12-02T19:24:44.132668+00:00"
+}

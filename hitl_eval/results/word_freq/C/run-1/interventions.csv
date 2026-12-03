@@ -1,0 +1,13 @@
+gate_state,action,selection,latency_seconds,feedback,category,caught_intent_ids
+req.check,modify,,180.514,ties should be ordered alphabetically,requirement correction,I3
+req.check,modify,,222.654,make sure that non string input raises type error. a non integer n also raises a text error,requirement correction,I5
+req.check,modify,,149.319,"lets polish up the definition of a word. Apostrophes inside a word stay in it
+  (`don't` and `it's` are single words). Other punctuation separates words,
+  hyphens included (`well-known` is `well` + `known`). Numbers are not words
+  (`2024` is ignored).",requirement correction,I2
+req.check,modify,,527.798,make sure that accented letters are counted as letters (`café` is one word),requirement correction,I6
+req.check,approve,,35.583,looks good,rubber stamp,NA
+design.direction,approve,pure-function-library,89.933,"this isn't that complicated, and could be encapsulated within a pure function library",rubber stamp,NA
+design.decision,approve,pure-function-library,54.69,looks good,rubber stamp,NA
+dev.plan_review,approve,B,86.87,B seems to have a more thorough error test,rubber stamp,NA
+dev.final,approve,A,613.711,A has a better docstring.,rubber stamp,NA

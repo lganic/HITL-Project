@@ -1,0 +1,36 @@
+{
+  "task": "parse_duration",
+  "condition": "C",
+  "project": "prj_9a5c6c4c754c4443aa41",
+  "project_name": "eval:parse_duration:C:run-1:p1",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\.hitl",
+  "participant": "p1",
+  "prompt": "Create duration.py with a function parse_duration(text) that converts a human-written duration such as \"1h30m\" into a total number of seconds, returned as an int.",
+  "created_utc": "2026-12-03T03:45:32.442292+00:00",
+  "collected_utc": "2026-12-03T04:11:42.195791+00:00",
+  "ok": true,
+  "merged": true,
+  "final_state": "test.plan_review",
+  "selected_candidate": "B",
+  "dev_rounds": 1,
+  "human_active_seconds": 1308.9,
+  "human_active_seconds_total": 3048.9,
+  "wall_seconds": 1513.3,
+  "decisions": {
+    "req.check:modify": 3,
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 71046,
+    "completion_tokens": 27250,
+    "total_tokens": 98296,
+    "llm_calls": 19
+  },
+  "human_active_seconds_raw": 3048.9,
+  "wall_seconds_raw": 3253.3,
+  "logged_break_seconds": 1740.0
+}

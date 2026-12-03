@@ -1,0 +1,5 @@
+{
+  "title": "Text template engine",
+  "prompt": "Build a small text template engine in Python. templating.py must provide render(template, context), where template is a string that uses {{ ... }} placeholders with optional filters (for example {{ name|upper }}) and context is a dict. It returns the rendered string.",
+  "entry": "templating.py"
+}

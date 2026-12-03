@@ -1,0 +1,21 @@
+{
+  "setup": "import os, tempfile\nfrom expenses import load_expenses\nfrom summary import monthly_totals\n_dir = tempfile.mkdtemp()\n_n = [0]\ndef _csv(text):\n    _n[0] += 1\n    path = os.path.join(_dir, f'e{_n[0]}.csv')\n    with open(path, 'w', encoding='utf-8', newline='') as f:\n        f.write(text)\n    return path\ndef amounts(text):\n    return [str(e.amount) for e in load_expenses(_csv(text))]\ndef count(text):\n    return len(load_expenses(_csv(text)))\ndef totals(text):\n    return {m: {c: str(v) for c, v in cats.items()} for m, cats in monthly_totals(load_expenses(_csv(text))).items()}",
+  "probes": [
+    {"id": "Q1", "ask": "Amounts (as strings) loaded from:  date,category,amount / 2026-01-05,food,\"$1,234.50\"", "call": "amounts('date,category,amount\\n2026-01-05,food,\"$1,234.50\"\\n')"},
+    {"id": "Q2", "ask": "monthly_totals (amounts as strings) for rows:  2026-01-01, Food ,1  and  2026-01-02,FOOD,2", "call": "totals('date,category,amount\\n2026-01-01, Food ,1\\n2026-01-02,FOOD,2\\n')"},
+    {"id": "Q3", "ask": "Number of expenses loaded from a row dated 03/01/2026", "call": "count('date,category,amount\\n03/01/2026,food,1\\n')"},
+    {"id": "Q4", "ask": "monthly_totals (as strings) for:  2026-01-01,food,20  and  2026-01-09,food,-25", "call": "totals('date,category,amount\\n2026-01-01,food,20\\n2026-01-09,food,-25\\n')"},
+    {"id": "Q5", "ask": "Number of expenses loaded when row 2 is fine and row 3 has amount 'lots'", "call": "count('date,category,amount\\n2026-01-01,food,1\\n2026-01-02,food,lots\\n')"},
+    {"id": "Q6", "ask": "monthly_totals (as strings) for amounts 0.10 and 0.20 in the same month and category", "call": "totals('date,category,amount\\n2026-01-01,a,0.10\\n2026-01-02,a,0.20\\n')"},
+    {"id": "Q7", "ask": "Number of expenses loaded with header 'Date,Category,Amount' and one valid row", "call": "count('Date,Category,Amount\\n2026-01-01,a,1\\n')"},
+    {"id": "Q8", "ask": "Number of expenses loaded from: header, valid row, blank line, valid row", "call": "count('date,category,amount\\n2026-01-01,a,1\\n\\n2026-01-02,a,2\\n')"},
+    {"id": "S1", "question": "Where is a single amount string turned into a number? Name the file and function.",
+     "rubric": "1 = exact file and function; 0.5 = right file only."},
+    {"id": "S2", "question": "If row 5 of a file is bad, what happens to rows 2-4, and which code decides that?",
+     "rubric": "1 = correct behaviour (kept / discarded / whole load fails) AND the location; 0.5 = one of the two."},
+    {"id": "S3", "question": "Does report.py reuse monthly_totals, or compute totals itself? How is each number formatted?",
+     "rubric": "1 = both parts right; 0.5 = one part right."},
+    {"id": "S4", "question": "Which numeric type holds money internally, and where (if anywhere) is it rounded?",
+     "rubric": "1 = type and rounding location both right; 0.5 = type only."}
+  ]
+}

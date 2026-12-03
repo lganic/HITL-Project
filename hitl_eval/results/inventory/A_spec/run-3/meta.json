@@ -1,0 +1,25 @@
+{
+  "task": "inventory",
+  "condition": "A_spec",
+  "model": "gpt-6-luna",
+  "prompt": "Build a small stock tracker in Python. inventory.py must provide a class Inventory(path) that keeps stock levels in a JSON file at path, with methods add(sku, qty), remove(sku, qty), quantity(sku) and low_stock(threshold). inventory_cli.py must provide main(argv) for a command-line interface, where argv looks like ['--file', 'stock.json', 'add', 'ABC-1', '5'], supporting the commands add, remove and show. main returns the process exit code.\n\nDetailed requirements:\n- **I1**: SKUs are trimmed and case-insensitive. They are stored and shown in\n  uppercase (`\" abc-1 \"` is `ABC-1`).\n- **I2**: Quantities must be integers. Anything else, including `True`, `2.5`\n  and `\"3\"`, raises `TypeError`. Zero or negative raises `ValueError`.\n- **I3**: Removing more than is in stock raises `ValueError` and changes\n  nothing. Removing a SKU that was never added raises `KeyError`.\n- **I4**: A SKU that reaches 0 stays in the inventory, because \"out of stock\"\n  is useful to know. It still appears in `low_stock` and `show`.\n  `quantity()` of an unknown SKU returns 0.\n- **I5**: Every change is saved to the file immediately, so a new\n  `Inventory(path)` sees it. A missing file means an empty inventory, and the\n  file isn't created until the first change. A corrupt or unreadable file makes\n  the constructor raise `ValueError`. Never silently start over.\n- **I6**: `low_stock(threshold)` returns `(sku, qty)` tuples with quantity\n  **strictly below** the threshold, sorted by quantity, then SKU.\n- **I7**: CLI `show` prints one line per SKU, `SKU QTY` with a single space,\n  sorted by SKU. An empty inventory prints nothing. Success exits with 0.\n- **I8**: CLI errors (bad quantity, over-removal, unknown SKU, corrupt file)\n  exit non-zero with a one-line message on stderr, no traceback, and leave the\n  file unchanged.",
+  "started_utc": "2026-12-01T22:59:10.418015+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "recovered_top_level_files": [
+    "inventory_cli.py"
+  ],
+  "notes": "",
+  "files": [
+    "inventory.py",
+    "inventory_cli.py"
+  ],
+  "finished_utc": "2026-12-01T22:59:35.198489+00:00",
+  "wall_seconds": 24.78,
+  "usage": {
+    "prompt_tokens": 548,
+    "completion_tokens": 3789,
+    "total_tokens": 4337,
+    "llm_calls": 1
+  }
+}

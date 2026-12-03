@@ -1,0 +1,21 @@
+{
+  "task": "templating",
+  "condition": "A",
+  "model": "gpt-6-luna",
+  "prompt": "Build a small text template engine in Python. templating.py must provide render(template, context), where template is a string that uses {{ ... }} placeholders with optional filters (for example {{ name|upper }}) and context is a dict. It returns the rendered string.",
+  "started_utc": "2026-12-01T22:40:47.380753+00:00",
+  "human_active_seconds": 0.0,
+  "ok": true,
+  "notes": "Supports dotted mapping paths, list/tuple indices, chained built-in filters, and renders missing values as empty strings. Unknown filters and malformed expressions raise ValueError.",
+  "files": [
+    "templating.py"
+  ],
+  "finished_utc": "2026-12-01T22:41:00.355265+00:00",
+  "wall_seconds": 12.97,
+  "usage": {
+    "prompt_tokens": 132,
+    "completion_tokens": 1814,
+    "total_tokens": 1946,
+    "llm_calls": 1
+  }
+}

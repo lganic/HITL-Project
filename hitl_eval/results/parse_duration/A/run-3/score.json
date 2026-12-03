@@ -1,0 +1,71 @@
+{
+  "scored_utc": "2026-12-03T04:22:13.060200+00:00",
+  "by_test": {
+    "test_I0_basic": "error",
+    "test_I0_returns_int": "pass",
+    "test_I1_days": "pass",
+    "test_I1_case_insensitive": "error",
+    "test_I1_long_forms": "error",
+    "test_I2_whitespace": "pass",
+    "test_I3_bare_integer_is_seconds": "error",
+    "test_I4_decimals": "pass",
+    "test_I4_fractional_seconds_rejected": "pass",
+    "test_I5_order_enforced": "pass",
+    "test_I5_repeat_rejected": "pass",
+    "test_I5_values_not_range_limited": "pass",
+    "test_I6_invalid_strings": "pass",
+    "test_I6_non_string": "pass",
+    "test_I7_zero": "error"
+  },
+  "passed": 10,
+  "total": 15,
+  "seconds": 2.95,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 15, \"failures\": 0, \"errors\": 5}}}\n",
+    "stderr": "test_I0_basic (test_hidden_duration.HiddenDuration.test_I0_basic) ... ERROR\ntest_I0_returns_int (test_hidden_duration.HiddenDuration.test_I0_returns_int) ... ok\ntest_I1_case_insensitive (test_hidden_duration.HiddenDuration.test_I1_case_insensitive) ... ERROR\ntest_I1_days (test_hidden_duration.HiddenDuration.test_I1_days) ... ok\ntest_I1_long_forms (test_hidden_duration.HiddenDuration.test_I1_long_forms) ... ERROR\ntest_I2_whitespace (test_hidden_duration.HiddenDuration.test_I2_whitespace) ... ok\ntest_I3_bare_integer_is_seconds (test_hidden_duration.HiddenDuration.test_I3_bare_integer_is_seconds) ... ERROR\ntest_I4_decimals (test_hidden_duration.HiddenDuration.test_I4_decimals) ... ok\ntest_I4_fractional_seconds_rejected (test_hidden_duration.HiddenDuration.test_I4_fractional_seconds_rejected) ... ok\ntest_I5_order_enforced (test_hidden_duration.HiddenDuration.test_I5_order_enforced) ... ok\ntest_I5_repeat_rejected (test_hidden_duration.HiddenDuration.test_I5_repeat_rejected) ... ok\ntest_I5_values_not_range_limited (test_hidden_duration.HiddenDuration.test_I5_values_not_range_limited) ... ok\ntest_I6_invalid_strings (test_hidden_duration.HiddenDuration.test_I6_invalid_strings) ... ok\ntest_I6_non_string (test_hidden_duration.HiddenDuration.test_I6_non_string) ... ok\ntest_I7_zero (test_hidden_duration.HiddenDuration.test_I7_zero) ... ERROR\n\n======================================================================\nERROR: test_I0_basic (test_hidden_duration.HiddenDuration.test_I0_basic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 8, in test_I0_basic\n    self.assertEqual(parse_duration(\"1h30m\"), 5400)\n                     ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 58, in parse_duration\n    raise ValueError(f\"invalid duration near {gap!r}\")\nValueError: invalid duration near '1h'\n\n======================================================================\nERROR: test_I1_case_insensitive (test_hidden_duration.HiddenDuration.test_I1_case_insensitive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 19, in test_I1_case_insensitive\n    self.assertEqual(parse_duration(\"1H30M\"), 5400)\n                     ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 58, in parse_duration\n    raise ValueError(f\"invalid duration near {gap!r}\")\nValueError: invalid duration near '1H'\n\n======================================================================\nERROR: test_I1_long_forms (test_hidden_duration.HiddenDuration.test_I1_long_forms)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 22, in test_I1_long_forms\n    self.assertEqual(parse_duration(\"2hours5minutes\"), 7500)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 58, in parse_duration\n    raise ValueError(f\"invalid duration near {gap!r}\")\nValueError: invalid duration near '2hours'\n\n======================================================================\nERROR: test_I3_bare_integer_is_seconds (test_hidden_duration.HiddenDuration.test_I3_bare_integer_is_seconds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 35, in test_I3_bare_integer_is_seconds\n    self.assertEqual(parse_duration(\"90\"), 90)\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 68, in parse_duration\n    raise ValueError(f\"invalid duration: {text!r}\")\nValueError: invalid duration: '90'\n\n======================================================================\nERROR: test_I7_zero (test_hidden_duration.HiddenDuration.test_I7_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 69, in test_I7_zero\n    self.assertEqual(parse_duration(\"0h0m\"), 0)\n                     ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 58, in parse_duration\n    raise ValueError(f\"invalid duration near {gap!r}\")\nValueError: invalid duration near '0h'\n\n----------------------------------------------------------------------\nRan 15 tests in 0.064s\n\nFAILED (errors=5)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I1": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I2": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I3": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    },
+    "I4": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I5": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    }
+  }
+}

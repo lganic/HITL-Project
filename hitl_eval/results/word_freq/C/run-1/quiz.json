@@ -1,0 +1,78 @@
+{
+  "task": "word_freq",
+  "condition": "C",
+  "participant": "p1",
+  "taken_utc": "2026-12-03T02:41:33.579995+00:00",
+  "seconds": 168.3,
+  "answers": {
+    "Q1": "[('dog', 2), ('cat', 1)]",
+    "Q2": "[('a', 1), ('b', 2)]",
+    "Q3": "[('its', 2)]",
+    "Q4": "!ValueError",
+    "Q5": "[]",
+    "Q6": "!TypeError",
+    "Q7": "[('e', 1), ('email', 1), ('mail', 1)]",
+    "Q8": "!TypeError"
+  },
+  "graded_utc": "2026-12-03T04:24:33.659325+00:00",
+  "detail": {
+    "Q1": {
+      "answer": "[('dog', 2), ('cat', 1)]",
+      "actual": {
+        "value": "[('dog', 2), ('cat', 1)]"
+      },
+      "correct": true
+    },
+    "Q2": {
+      "answer": "[('a', 1), ('b', 2)]",
+      "actual": {
+        "value": "[('a', 1), ('b', 1)]"
+      },
+      "correct": false
+    },
+    "Q3": {
+      "answer": "[('its', 2)]",
+      "actual": {
+        "value": "[(\"it's\", 1), ('its', 1)]"
+      },
+      "correct": false
+    },
+    "Q4": {
+      "answer": "!ValueError",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": true
+    },
+    "Q5": {
+      "answer": "[]",
+      "actual": {
+        "value": "[]"
+      },
+      "correct": true
+    },
+    "Q6": {
+      "answer": "!TypeError",
+      "actual": {
+        "raise": "TypeError"
+      },
+      "correct": true
+    },
+    "Q7": {
+      "answer": "[('e', 1), ('email', 1), ('mail', 1)]",
+      "actual": {
+        "value": "[('e', 1), ('email', 1), ('mail', 1)]"
+      },
+      "correct": true
+    },
+    "Q8": {
+      "answer": "!TypeError",
+      "actual": {
+        "raise": "TypeError"
+      },
+      "correct": true
+    }
+  },
+  "correct": 6,
+  "total": 8
+}

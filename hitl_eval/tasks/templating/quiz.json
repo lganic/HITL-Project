@@ -1,0 +1,20 @@
+{
+  "setup": "from types import SimpleNamespace\nfrom templating import render",
+  "probes": [
+    {"id": "Q1", "call": "render('{{name}}', {'name': 'Ada'})"},
+    {"id": "Q2", "call": "render('{{ x }}', {'x': '<b>'})"},
+    {"id": "Q3", "call": "render('{{ x|upper }}', {'x': 'a&b'})"},
+    {"id": "Q4", "call": "render('Hi {{ missing }}', {})"},
+    {"id": "Q5", "call": "render('{{ user.name }}', {'user': SimpleNamespace(name='Bo')})"},
+    {"id": "Q6", "call": "render('[{{ n }}]', {'n': None})"},
+    {"id": "Q7", "call": "render('{{ x|shout }}', {'x': 'hi'})"},
+    {"id": "Q8", "call": "render('Hi {{ name', {'name': 'Ada'})"},
+    {"id": "Q9", "call": "render('{x} {{ x }}', {'x': 1})"},
+    {"id": "S1", "question": "Describe the stages from template string to output. Which files/functions implement each stage?",
+     "rubric": "1 = stages and their locations match the code; 0.5 = stages right, locations vague or wrong."},
+    {"id": "S2", "question": "Where are filters defined, and what exactly would you change to add a new filter such as 'reverse'?",
+     "rubric": "1 = names the real registry/dispatch and the edit needed; 0.5 = right file only."},
+    {"id": "S3", "question": "At what point is HTML escaping applied, and how does the safe filter turn it off?",
+     "rubric": "1 = both parts match the code; 0.5 = one part."}
+  ]
+}

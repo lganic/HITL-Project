@@ -1,0 +1,81 @@
+{
+  "scored_utc": "2026-12-03T04:23:27.910046+00:00",
+  "by_test": {
+    "test_I0_basic": "pass",
+    "test_I0_multiple_placeholders": "pass",
+    "test_I1_whitespace_optional": "pass",
+    "test_I1_single_braces_untouched": "pass",
+    "test_I2_dotted_dict": "error",
+    "test_I2_dotted_attribute": "error",
+    "test_I2_deep_mixed": "error",
+    "test_I3_missing_raises_with_name": "error",
+    "test_I3_missing_top_level": "pass",
+    "test_I4_escaped_by_default": "fail",
+    "test_I4_safe_filter": "error",
+    "test_I4_template_text_not_escaped": "pass",
+    "test_I5_filters": "pass",
+    "test_I5_chained_with_spaces": "pass",
+    "test_I5_unknown_filter": "fail",
+    "test_I6_non_strings": "pass",
+    "test_I6_none_is_empty": "fail",
+    "test_I7_unterminated": "pass",
+    "test_I7_empty_placeholder": "pass",
+    "test_I8_filters_before_escaping": "fail"
+  },
+  "passed": 11,
+  "total": 20,
+  "seconds": 2.9,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 20, \"failures\": 4, \"errors\": 5}}}\n",
+    "stderr": "test_I0_basic (test_hidden_templating.HiddenTemplating.test_I0_basic) ... ok\ntest_I0_multiple_placeholders (test_hidden_templating.HiddenTemplating.test_I0_multiple_placeholders) ... ok\ntest_I1_single_braces_untouched (test_hidden_templating.HiddenTemplating.test_I1_single_braces_untouched) ... ok\ntest_I1_whitespace_optional (test_hidden_templating.HiddenTemplating.test_I1_whitespace_optional) ... ok\ntest_I2_deep_mixed (test_hidden_templating.HiddenTemplating.test_I2_deep_mixed) ... ERROR\ntest_I2_dotted_attribute (test_hidden_templating.HiddenTemplating.test_I2_dotted_attribute) ... ERROR\ntest_I2_dotted_dict (test_hidden_templating.HiddenTemplating.test_I2_dotted_dict) ... ERROR\ntest_I3_missing_raises_with_name (test_hidden_templating.HiddenTemplating.test_I3_missing_raises_with_name) ... ERROR\ntest_I3_missing_top_level (test_hidden_templating.HiddenTemplating.test_I3_missing_top_level) ... ok\ntest_I4_escaped_by_default (test_hidden_templating.HiddenTemplating.test_I4_escaped_by_default) ... FAIL\ntest_I4_safe_filter (test_hidden_templating.HiddenTemplating.test_I4_safe_filter) ... ERROR\ntest_I4_template_text_not_escaped (test_hidden_templating.HiddenTemplating.test_I4_template_text_not_escaped) ... ok\ntest_I5_chained_with_spaces (test_hidden_templating.HiddenTemplating.test_I5_chained_with_spaces) ... ok\ntest_I5_filters (test_hidden_templating.HiddenTemplating.test_I5_filters) ... ok\ntest_I5_unknown_filter (test_hidden_templating.HiddenTemplating.test_I5_unknown_filter) ... FAIL\ntest_I6_non_strings (test_hidden_templating.HiddenTemplating.test_I6_non_strings) ... ok\ntest_I6_none_is_empty (test_hidden_templating.HiddenTemplating.test_I6_none_is_empty) ... FAIL\ntest_I7_empty_placeholder (test_hidden_templating.HiddenTemplating.test_I7_empty_placeholder) ... ok\ntest_I7_unterminated (test_hidden_templating.HiddenTemplating.test_I7_unterminated) ... ok\ntest_I8_filters_before_escaping (test_hidden_templating.HiddenTemplating.test_I8_filters_before_escaping) ... FAIL\n\n======================================================================\nERROR: test_I2_deep_mixed (test_hidden_templating.HiddenTemplating.test_I2_deep_mixed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 30, in test_I2_deep_mixed\n    self.assertEqual(render(\"{{ a.b.c }}\", context), \"deep\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 62, in render\n    parts = _parse_template(template)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 40, in _parse_template\n    raise ValueError(\"Invalid placeholder identifier\")\nValueError: Invalid placeholder identifier\n\n======================================================================\nERROR: test_I2_dotted_attribute (test_hidden_templating.HiddenTemplating.test_I2_dotted_attribute)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 26, in test_I2_dotted_attribute\n    self.assertEqual(render(\"{{ user.name }}\", {\"user\": SimpleNamespace(name=\"Bo\")}), \"Bo\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 62, in render\n    parts = _parse_template(template)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 40, in _parse_template\n    raise ValueError(\"Invalid placeholder identifier\")\nValueError: Invalid placeholder identifier\n\n======================================================================\nERROR: test_I2_dotted_dict (test_hidden_templating.HiddenTemplating.test_I2_dotted_dict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 23, in test_I2_dotted_dict\n    self.assertEqual(render(\"{{ user.name }}\", {\"user\": {\"name\": \"Ada\"}}), \"Ada\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 62, in render\n    parts = _parse_template(template)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 40, in _parse_template\n    raise ValueError(\"Invalid placeholder identifier\")\nValueError: Invalid placeholder identifier\n\n======================================================================\nERROR: test_I3_missing_raises_with_name (test_hidden_templating.HiddenTemplating.test_I3_missing_raises_with_name)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 34, in test_I3_missing_raises_with_name\n    render(\"{{ user.email }}\", {\"user\": {\"name\": \"x\"}})\n  File \"/project/templating.py\", line 62, in render\n    parts = _parse_template(template)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 40, in _parse_template\n    raise ValueError(\"Invalid placeholder identifier\")\nValueError: Invalid placeholder identifier\n\n======================================================================\nERROR: test_I4_safe_filter (test_hidden_templating.HiddenTemplating.test_I4_safe_filter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 46, in test_I4_safe_filter\n    self.assertEqual(render(\"{{ x|safe }}\", {\"x\": \"<b>hi</b>\"}), \"<b>hi</b>\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 62, in render\n    parts = _parse_template(template)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 46, in _parse_template\n    raise ValueError(\"Invalid placeholder filter\")\nValueError: Invalid placeholder filter\n\n======================================================================\nFAIL: test_I4_escaped_by_default (test_hidden_templating.HiddenTemplating.test_I4_escaped_by_default)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 42, in test_I4_escaped_by_default\n    self.assertEqual(render(\"{{ x }}\", {\"x\": '<b>Tom & \"Jerry\"</b>'}),\nAssertionError: '<b>Tom & \"Jerry\"</b>' != '&lt;b&gt;Tom &amp; &quot;Jerry&quot;&lt;/b&gt;'\n- <b>Tom & \"Jerry\"</b>\n+ &lt;b&gt;Tom &amp; &quot;Jerry&quot;&lt;/b&gt;\n\n\n======================================================================\nFAIL: test_I5_unknown_filter (test_hidden_templating.HiddenTemplating.test_I5_unknown_filter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 61, in test_I5_unknown_filter\n    self.assertIn(\"shout\", str(cm.exception))\nAssertionError: 'shout' not found in 'Invalid placeholder filter'\n\n======================================================================\nFAIL: test_I6_none_is_empty (test_hidden_templating.HiddenTemplating.test_I6_none_is_empty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 67, in test_I6_none_is_empty\n    self.assertEqual(render(\"[{{ n }}]\", {\"n\": None}), \"[]\")\nAssertionError: '[None]' != '[]'\n- [None]\n+ []\n\n\n======================================================================\nFAIL: test_I8_filters_before_escaping (test_hidden_templating.HiddenTemplating.test_I8_filters_before_escaping)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 78, in test_I8_filters_before_escaping\n    self.assertEqual(render(\"{{ s|upper }}\", {\"s\": \"<b>\"}), \"&lt;B&gt;\")\nAssertionError: '<B>' != '&lt;B&gt;'\n- <B>\n+ &lt;B&gt;\n\n\n----------------------------------------------------------------------\nRan 20 tests in 0.071s\n\nFAILED (failures=4, errors=5)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 0,
+      "total": 3,
+      "met": false
+    },
+    "I3": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I4": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I5": {
+      "passed": 2,
+      "total": 3,
+      "met": false
+    },
+    "I6": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I7": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I8": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    }
+  }
+}

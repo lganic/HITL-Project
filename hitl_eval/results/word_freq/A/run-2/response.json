@@ -1,0 +1,6 @@
+{
+  "files": {
+    "word_freq.py": "import re\nfrom collections import Counter\n\n\n_WORD_RE = re.compile(r\"[^\\W\\d_]+\", re.UNICODE)\n\n\ndef top_words(text: str, n: int) -> list[tuple[str, int]]:\n    \"\"\"Return the ``n`` most frequent words, case-insensitively.\n\n    Words are sequences of Unicode letters; punctuation, digits, and\n    underscores separate words. Ties retain the order of first appearance.\n    \"\"\"\n    words = _WORD_RE.findall(text.casefold())\n    return Counter(words).most_common(n)\n"
+  },
+  "notes": "Uses only the standard library. Words are case-folded Unicode letter sequences, and Counter preserves first-seen order for ties."
+}

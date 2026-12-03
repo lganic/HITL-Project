@@ -33,9 +33,15 @@ between those separate workspaces; it does not convert projects or run agents.
 1. Leave **Interactive demo** selected and click **New project**.
 2. Name the project. The example goal is fixed: a Unicode whitespace normalizer.
 3. Click **Run to next checkpoint**. The engine stops for human review.
-4. Open proposal evidence; enter your reviewer name, reasoning and explicit
-   selection where requested. Check the acknowledgment and submit your decision.
-5. Click **Run to next checkpoint** again to perform the newly authorized work.
+4. Read **Your turn**: it says in plain language what you are being asked and
+   what to check. The agents' output is rendered below it as readable
+   requirements, options, plans, reviews and check results; raw JSON is one
+   click away.
+5. Pick an action. The box under it says exactly what that action will do and
+   which agent runs next. Enter your reasoning and any selection, tick the
+   acknowledgment and submit. With **Continue automatically to the next
+   checkpoint** ticked (the default), the agents carry on until the next
+   checkpoint; untick it to advance manually with **Run to next checkpoint**.
 
 At architecture checkpoints choose `library`. At the first development plan
 checkpoint choose a plan and explicitly check the bounded evaluation permission.
@@ -58,8 +64,12 @@ restricted to the Docker runner, as before.
 | Screen / control | What it does |
 |---|---|
 | Sidebar and counters | List all projects, current state, work in progress and pending review |
-| Run to next checkpoint / Run one step | Advance automated work without skipping human gates |
-| Human checkpoint | Full proposal, risks, scope, evidence and state-specific decision forms |
+| Run to next checkpoint / Run one step | Advance automated work without skipping human gates. Before you press it, the checkpoint tab lists the agent steps it will typically run and where it will stop |
+| Live progress | While agents work: which agent is active, what it is doing, time on this step and the whole run, and each finished step with its duration |
+| Phase and step strip | The six phases, plus every step of the current phase (agent or **You**) marked done / current / upcoming |
+| Human checkpoint | What you are asked, what to check, flagged risks (policy denials, interventions and shared test failures first), readable agent output, and state-specific decision forms. Technical scope and checkpoint identity are under *Technical details* |
+| Clarifying questions | At the stakeholder-answers checkpoint each question gets its own answer box; blank answers keep the agent's stated default |
+| Continue automatically | After a non-information decision, run on to the next checkpoint in one action. Every checkpoint still stops for you |
 | Approve / Reject / Request modifications | Record feedback and follow the existing workflow's routes |
 | Ask for information | Request an explanation while preserving the pending checkpoint |
 | Code & comparison | Both candidate source trees, unified diff, independent reviews, canonical source and test bundle |
@@ -67,9 +77,11 @@ restricted to the Docker runner, as before.
 | Workflow tasks | Every state across the six workflows, current owner and visited/pending status |
 | All artifacts | Complete immutable artifact versions, including prior iterations and explanations |
 | Activity | Chronological engine events and human decisions with reasons |
+| Rewind last decision | Undo your latest approve / reject / modify and reopen the checkpoint where you made it, with the project data exactly as it was then. Repeat to step further back. Agent output produced since stays in the audit history but is no longer used. Refused while agents are working |
 | Recover interrupted work | Recover a failed operation; active leases still prevent premature recovery |
 | Request source rework | Return from stopped testing to development planning with corrections |
 | Download | Full audit JSON, accepted source ZIP, or testing source ZIP |
+| Delete project | After typing the project name, permanently remove the project and its whole audit trail; refused while work is in progress. Individual audit records still cannot be edited or deleted |
 | Provider & sandbox settings | Configure live provider/model, Docker image and advanced settings |
 
 Selecting an artifact shows its entire content. Code renders as escaped text,

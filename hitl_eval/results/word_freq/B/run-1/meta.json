@@ -1,0 +1,31 @@
+{
+  "task": "word_freq",
+  "condition": "B",
+  "model": "gpt-6-luna",
+  "prompt": "Create word_freq.py with a function top_words(text, n) that returns the n most common words in text as a list of (word, count) tuples, most common first.",
+  "project": "prj_1941b4d8ca894b2fa41a",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\hitl_eval\\workspaces\\autopilot",
+  "through": "merge",
+  "started_utc": "2026-12-01T23:49:20.944866+00:00",
+  "human_active_seconds": 0.0,
+  "wall_seconds": 113.85,
+  "finished_utc": "2026-12-01T23:51:14.926998+00:00",
+  "ok": true,
+  "final_state": "test.context",
+  "merged": true,
+  "selected_candidate": "A",
+  "dev_rounds": 1,
+  "decisions": {
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 45471,
+    "completion_tokens": 15374,
+    "total_tokens": 60845,
+    "llm_calls": 12
+  }
+}

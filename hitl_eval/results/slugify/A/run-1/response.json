@@ -1,0 +1,6 @@
+{
+  "files": {
+    "slug.py": "\"\"\"Utilities for creating URL-friendly slugs.\"\"\"\n\nimport re\nimport unicodedata\n\n\ndef slugify(title, max_length=None):\n    \"\"\"Convert *title* to a lowercase, ASCII URL slug.\n\n    Accented characters are normalized where possible (for example, ``é``\n    becomes ``e``). Runs of punctuation or whitespace become a single hyphen.\n    If ``max_length`` is provided, the result is truncated to that many\n    characters without leaving a trailing hyphen.\n    \"\"\"\n    if not isinstance(title, str):\n        raise TypeError(\"title must be a string\")\n    if max_length is not None:\n        if not isinstance(max_length, int):\n            raise TypeError(\"max_length must be an integer or None\")\n        if max_length < 0:\n            raise ValueError(\"max_length must be non-negative\")\n\n    normalized = unicodedata.normalize(\"NFKD\", title)\n    ascii_title = normalized.encode(\"ascii\", \"ignore\").decode(\"ascii\")\n    slug = re.sub(r\"[^a-z0-9]+\", \"-\", ascii_title.lower()).strip(\"-\")\n\n    if max_length is not None:\n        slug = slug[:max_length].rstrip(\"-\")\n    return slug\n"
+  },
+  "notes": "Uses standard-library Unicode normalization and ASCII output; optional truncation avoids a trailing hyphen."
+}

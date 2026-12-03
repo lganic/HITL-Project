@@ -1,0 +1,31 @@
+{
+  "task": "templating",
+  "condition": "B",
+  "model": "gpt-6-luna",
+  "prompt": "Build a small text template engine in Python. templating.py must provide render(template, context), where template is a string that uses {{ ... }} placeholders with optional filters (for example {{ name|upper }}) and context is a dict. It returns the rendered string.",
+  "project": "prj_e393dbe7d90c4884a2ad",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\hitl_eval\\workspaces\\autopilot",
+  "through": "merge",
+  "started_utc": "2026-12-01T23:44:49.983417+00:00",
+  "human_active_seconds": 0.0,
+  "wall_seconds": 142.66,
+  "finished_utc": "2026-12-01T23:47:12.771303+00:00",
+  "ok": true,
+  "final_state": "test.context",
+  "merged": true,
+  "selected_candidate": "A",
+  "dev_rounds": 1,
+  "decisions": {
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 52274,
+    "completion_tokens": 15659,
+    "total_tokens": 67933,
+    "llm_calls": 12
+  }
+}

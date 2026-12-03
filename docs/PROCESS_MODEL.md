@@ -33,8 +33,8 @@ timestamp, and resulting transition.
 
 | State | Responsibility and output | Next / branch |
 |---|---|---|
-| `req.collect` | AI Collector organizes stakeholder needs, asks questions, drafts prioritized requirements and acceptance criteria | Questions → `req.clarify`; otherwise `req.model` |
-| `req.clarify` **gate** | Human stakeholder supplies answers, priorities, and missing information | Approve/modify/reject with feedback → `req.collect` |
+| `req.collect` | AI Collector organizes stakeholder needs, asks at most 3 blocking questions, records conventional defaults as assumptions, and revises its previous collection on later rounds | Questions → `req.clarify`; otherwise `req.model` |
+| `req.clarify` **gate** | Human stakeholder supplies answers, priorities, and missing information | Approve → `req.model` (unanswered questions become reviewable assumptions); modify/reject → `req.collect` |
 | `req.model` | AI Modeler derives entities, relationships, constraints, and a requirements model | `req.check` |
 | `req.check` **gate** | Human Checker assesses correctness, completeness, consistency, missing assumptions, and need to ask the stakeholder again | Approve → `req.document`; reject/modify → `req.collect` |
 | `req.document` | AI Documenter supplies explanatory prose; engine embeds the exact human-approved model in a structured SRS | `design.explore` |
@@ -66,15 +66,15 @@ claim to reproduce LATS or its experimental results.
 
 | State | Responsibility and output | Next / branch |
 |---|---|---|
-| `dev.plan_a` | Agent A independently proposes a plan and acceptance tests | `dev.plan_b` |
-| `dev.plan_b` | Agent B proposes a plan without seeing A's proposal | `dev.plan_review` |
+| `dev.plan_a` | Agent A independently proposes a plan and acceptance tests against the ADR's interface contract; after a rejection it revises its own previous plan | `dev.plan_b` |
+| `dev.plan_b` | Agent B proposes a plan without seeing A's proposal (it may see its own previous plan) | `dev.plan_review` |
 | `dev.plan_review` **checkpoint 1** | Human selects A/B or a corrected custom approach; reviews both test suites and explicitly authorizes bounded evaluation in the configured sandbox | Approve → `dev.implement_a`; reject/modify → `dev.plan_a` |
 | `dev.implement_a` | Agent A implements against frozen baseline, approved approach, own plan, and fixed acceptance tests | `dev.implement_b` |
 | `dev.implement_b` | Agent B implements against the same baseline without A's implementation or private conversation | `dev.evaluate` |
 | `dev.evaluate` | Automated tests and static analysis evaluate both immutable candidate trees | `dev.review_a` |
 | `dev.review_a` | Reviewer A compares both candidates and raw evidence | `dev.review_b` |
 | `dev.review_b` | Reviewer B independently compares both; does not see Reviewer A's report | `dev.final` |
-| `dev.final` **checkpoint 2** | Human inspects differences, failures, risks, tradeoffs, raw evidence, and source diff | Approve specific candidate → `dev.merge`; modify → both implementations again; reject/change approach → `dev.plan_a` |
+| `dev.final` **checkpoint 2** | Human inspects differences, failures, risks, tradeoffs, raw evidence, and source diff. Tests failing identically in both candidates are flagged as a likely test defect | Approve specific candidate → `dev.merge`; modify → both implementations again, each with only its own previous failures; reject/change approach → `dev.plan_a` |
 | `dev.merge` | Validate selected candidate, test evidence, baseline version, and exact human decision; atomically merge the selected tree into the canonical project snapshot | `test.context` |
 
 **Resolution A2:** checkpoint 1 includes permission for the fixed test/static
@@ -99,7 +99,7 @@ override. Fixing code repeats evaluation and both independent reviews.
 | 5 | Human / Policy Gate — `test.policy` **gate** | Both policy AND human approval required. Approve allowed exact action → 6; reject/modify → 4; info → explanation, remain at 5 |
 | 6 | Execute Command — `test.execute` | Run approved recipe in controlled environment; journal execution before starting; retain raw outputs → 7 |
 | 7 | AI Summarizes Results — `test.summarize` | Explain outcomes without replacing raw evidence → 8 |
-| 8 | Human-Visible Action Log — `test.log` | Record action, approval, raw output, explanations, and results. Continue → 4; repeated failure/low confidence/change → 3; supported completion request → 9 |
+| 8 | Human-Visible Action Log — `test.log` | Record action, approval, raw output, explanations, and results. Continue → 4; repeated failure/low confidence/change → 3; supported completion request → 9 (A7) |
 | 9 | AI Requests Completion — `test.completion` | AI assembles evidence-based completion request; cannot sign off → 10 |
 | 10 | Human Verification & Sign-off — `test.verify` **gate** | Human confirms success using raw evidence. Approve → 11; reject/modify → 2 |
 | 11 | DONE — `test.done` | Record testing completion → `deploy.assist` |
@@ -116,6 +116,13 @@ around stage 5. The intervention annotations are implemented as follows:
 | Completion request | Always requires stage 10; successful tests alone cannot finish |
 
 Thresholds are implementation assumptions; the source does not give numbers.
+
+**Resolution A7:** completion is “supported” when the current bundle has passing
+test and static-analysis evidence. At that point stage 8 goes to stage 9 even if
+the summarizer suggested another run, because re-running the same fixed recipes
+on unchanged files cannot add evidence and would only repeat stage 5 for the
+human. Completion still requires stage 10 human verification. The proposer and
+summarizer receive an `evidence_status` showing which checks already passed.
 Final verification requires successful **test and static-analysis evidence for
 the current bundle**, not an agent's assertion of success. Tests cannot edit
 production code. Needed source changes route through development by explicit

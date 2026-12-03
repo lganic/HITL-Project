@@ -1,0 +1,66 @@
+{
+  "scored_utc": "2026-12-03T04:24:05.231725+00:00",
+  "by_test": {
+    "test_I0_basic_counts": "pass",
+    "test_I0_returns_tuples": "pass",
+    "test_I1_case_insensitive": "pass",
+    "test_I2_apostrophes_kept": "fail",
+    "test_I2_punctuation_and_numbers": "fail",
+    "test_I2_hyphen_splits": "pass",
+    "test_I3_ties_alphabetical": "fail",
+    "test_I3_ties_within_count": "fail",
+    "test_I4_zero": "pass",
+    "test_I4_more_than_available": "pass",
+    "test_I4_negative": "fail",
+    "test_I4_empty_text": "pass",
+    "test_I5_non_string_text": "error",
+    "test_I5_non_int_n": "pass",
+    "test_I6_unicode_letters": "pass"
+  },
+  "passed": 9,
+  "total": 15,
+  "seconds": 3.26,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 15, \"failures\": 5, \"errors\": 1}}}\n",
+    "stderr": "test_I0_basic_counts (test_hidden_word_freq.HiddenWordFreq.test_I0_basic_counts) ... ok\ntest_I0_returns_tuples (test_hidden_word_freq.HiddenWordFreq.test_I0_returns_tuples) ... ok\ntest_I1_case_insensitive (test_hidden_word_freq.HiddenWordFreq.test_I1_case_insensitive) ... ok\ntest_I2_apostrophes_kept (test_hidden_word_freq.HiddenWordFreq.test_I2_apostrophes_kept) ... FAIL\ntest_I2_hyphen_splits (test_hidden_word_freq.HiddenWordFreq.test_I2_hyphen_splits) ... ok\ntest_I2_punctuation_and_numbers (test_hidden_word_freq.HiddenWordFreq.test_I2_punctuation_and_numbers) ... FAIL\ntest_I3_ties_alphabetical (test_hidden_word_freq.HiddenWordFreq.test_I3_ties_alphabetical) ... FAIL\ntest_I3_ties_within_count (test_hidden_word_freq.HiddenWordFreq.test_I3_ties_within_count) ... FAIL\ntest_I4_empty_text (test_hidden_word_freq.HiddenWordFreq.test_I4_empty_text) ... ok\ntest_I4_more_than_available (test_hidden_word_freq.HiddenWordFreq.test_I4_more_than_available) ... ok\ntest_I4_negative (test_hidden_word_freq.HiddenWordFreq.test_I4_negative) ... FAIL\ntest_I4_zero (test_hidden_word_freq.HiddenWordFreq.test_I4_zero) ... ok\ntest_I5_non_int_n (test_hidden_word_freq.HiddenWordFreq.test_I5_non_int_n) ... ok\ntest_I5_non_string_text (test_hidden_word_freq.HiddenWordFreq.test_I5_non_string_text) ... ERROR\ntest_I6_unicode_letters (test_hidden_word_freq.HiddenWordFreq.test_I6_unicode_letters) ... ok\n\n======================================================================\nERROR: test_I5_non_string_text (test_hidden_word_freq.HiddenWordFreq.test_I5_non_string_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_word_freq.py\", line 47, in test_I5_non_string_text\n    top_words(bad, 1)\n  File \"/project/word_freq.py\", line 12, in top_words\n    is_token_char = index < len(text) and text[index].isalnum()\n                                          ^^^^^^^^^^^^^^^^^^^\nAttributeError: 'int' object has no attribute 'isalnum'\n\n======================================================================\nFAIL: test_I2_apostrophes_kept (test_hidden_word_freq.HiddenWordFreq.test_I2_apostrophes_kept)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_word_freq.py\", line 17, in test_I2_apostrophes_kept\n    self.assertEqual(top_words(\"don't stop, don't\", 1), [(\"don't\", 2)])\nAssertionError: Lists differ: [('don', 2)] != [(\"don't\", 2)]\n\nFirst differing element 0:\n('don', 2)\n(\"don't\", 2)\n\n- [('don', 2)]\n?   ^\n\n+ [(\"don't\", 2)]\n?   ^    ++\n\n\n======================================================================\nFAIL: test_I2_punctuation_and_numbers (test_hidden_word_freq.HiddenWordFreq.test_I2_punctuation_and_numbers)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_word_freq.py\", line 20, in test_I2_punctuation_and_numbers\n    self.assertEqual(top_words(\"Hello, world! 2024 hello... (world) 42\", 5), [(\"hello\", 2), (\"world\", 2)])\nAssertionError: Lists differ: [('hello', 2), ('world', 2), ('2024', 1), ('42', 1)] != [('hello', 2), ('world', 2)]\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n('2024', 1)\n\n- [('hello', 2), ('world', 2), ('2024', 1), ('42', 1)]\n+ [('hello', 2), ('world', 2)]\n\n======================================================================\nFAIL: test_I3_ties_alphabetical (test_hidden_word_freq.HiddenWordFreq.test_I3_ties_alphabetical)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_word_freq.py\", line 26, in test_I3_ties_alphabetical\n    self.assertEqual(top_words(\"pear apple fig\", 3), [(\"apple\", 1), (\"fig\", 1), (\"pear\", 1)])\nAssertionError: Lists differ: [('pear', 1), ('apple', 1), ('fig', 1)] != [('apple', 1), ('fig', 1), ('pear', 1)]\n\nFirst differing element 0:\n('pear', 1)\n('apple', 1)\n\n- [('pear', 1), ('apple', 1), ('fig', 1)]\n+ [('apple', 1), ('fig', 1), ('pear', 1)]\n\n======================================================================\nFAIL: test_I3_ties_within_count (test_hidden_word_freq.HiddenWordFreq.test_I3_ties_within_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_word_freq.py\", line 29, in test_I3_ties_within_count\n    self.assertEqual(top_words(\"c b a c b\", 3), [(\"b\", 2), (\"c\", 2), (\"a\", 1)])\nAssertionError: Lists differ: [('c', 2), ('b', 2), ('a', 1)] != [('b', 2), ('c', 2), ('a', 1)]\n\nFirst differing element 0:\n('c', 2)\n('b', 2)\n\n- [('c', 2), ('b', 2), ('a', 1)]\n+ [('b', 2), ('c', 2), ('a', 1)]\n\n======================================================================\nFAIL: test_I4_negative (test_hidden_word_freq.HiddenWordFreq.test_I4_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_word_freq.py\", line 38, in test_I4_negative\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 15 tests in 0.065s\n\nFAILED (failures=5, errors=1)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I3": {
+      "passed": 0,
+      "total": 2,
+      "met": false
+    },
+    "I4": {
+      "passed": 3,
+      "total": 4,
+      "met": false
+    },
+    "I5": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I6": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    }
+  }
+}

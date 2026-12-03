@@ -1,0 +1,14 @@
+{
+  "setup": "from slug import slugify",
+  "probes": [
+    {"id": "Q1", "call": "slugify('Hello, World!')"},
+    {"id": "Q2", "call": "slugify(\"Don't stop\")"},
+    {"id": "Q3", "call": "slugify('Café')"},
+    {"id": "Q4", "call": "slugify('Salt & Pepper')"},
+    {"id": "Q5", "call": "slugify('!!!')"},
+    {"id": "Q6", "call": "slugify('one two three', max_length=7)"},
+    {"id": "Q7", "call": "slugify('abcdefgh', max_length=3)"},
+    {"id": "Q8", "call": "slugify('日本 travel')"},
+    {"id": "Q9", "call": "slugify(5)"}
+  ]
+}

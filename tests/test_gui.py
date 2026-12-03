@@ -2,6 +2,7 @@
 import copy
 import io
 import json
+import sqlite3
 import tempfile
 import threading
 import time
@@ -176,6 +177,64 @@ class GuiTests(unittest.TestCase):
         store.fail(lease,'Simulated provider timeout')
         self.assertEqual(self.action(project,'recover')['status'],'done')
         self.assertEqual(self.state(project)['project']['status'],'ready')
+
+    def test_rewind_last_decision_from_gui(self):
+        project=self.create()
+        self.action(project,'run')
+        self.assertIsNone(self.state(project)['rewind'])
+        first=self.state(project)['gate']['state']
+        self.assertEqual(self.decide(project)['status'],'done')
+        self.action(project,'run')
+        undo=self.state(project)['rewind']
+        self.assertEqual((undo['state'],undo['action'],undo['rewindable']),(first,'approve',True))
+        self.assertEqual(self.action(project,'rewind',actor='GUI reviewer')['status'],'done')
+        state=self.state(project)
+        self.assertEqual((state['project']['state'],state['project']['status'],state['gate']['state']),(first,'waiting',first))
+        self.assertEqual(state['events'][-2]['type'],'human_rewind')
+        self.assertIsNone(state['rewind'])
+
+    def test_delete_project_keeps_others_and_audit_immutable(self):
+        keep,doomed=self.create(),self.create()
+        for project in (keep,doomed):
+            self.action(project,'run'); self.assertEqual(self.decide(project)['status'],'done'); self.action(project,'run')
+        before=self.state(keep)
+        self.assertEqual(self.request('/api/delete',{'mode':'demo','project':doomed}),{'deleted':doomed})
+        self.assertEqual([p['id'] for p in self.state(keep)['projects']],[keep])
+        self.assertNotIn(doomed,self.state(keep)['jobs'])
+        with self.assertRaises(urllib.error.HTTPError): self.state(doomed)
+        with self.assertRaises(urllib.error.HTTPError): self.request('/api/delete',{'mode':'demo','project':doomed})
+        after=self.state(keep)
+        self.assertEqual((after['artifacts'],after['events']),(before['artifacts'],before['events']))
+        store=self.app.store('demo')
+        with store.connection() as conn:
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM projects WHERE id=?',(doomed,)).fetchone()[0],0)
+            for table in ('artifacts','gates','events','executions'):
+                self.assertEqual(conn.execute(f'SELECT COUNT(*) FROM {table} WHERE project=?',(doomed,)).fetchone()[0],0)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM purges').fetchone()[0],0)
+            self.assertGreater(conn.execute('SELECT COUNT(*) FROM decisions').fetchone()[0],0)
+            for sql in ('DELETE FROM events WHERE project=?','DELETE FROM artifacts WHERE project=?',
+                        'DELETE FROM decisions WHERE gate_id IN (SELECT id FROM gates WHERE project=?)',
+                        "UPDATE events SET type='forged' WHERE project=?"):
+                with self.assertRaisesRegex(sqlite3.DatabaseError,'immutable audit record'): conn.execute(sql,(keep,))
+
+    def test_delete_refused_while_work_in_progress(self):
+        project=self.create()
+        with self.app.lock: self.app.jobs[('demo',project)]={'status':'running'}
+        with self.assertRaises(WorkflowError): self.app.delete('demo',project)
+        self.app.jobs.clear()
+        store=self.app.store('demo'); store.claim(project,600)
+        with self.assertRaises(WorkflowError): self.app.delete('demo',project)
+        self.assertEqual(self.state(project)['project']['id'],project)
+
+    def test_legacy_delete_triggers_are_replaced(self):
+        store=self.app.store('demo')
+        project=self.create()
+        with store.connection() as conn:
+            conn.execute('DROP TRIGGER immutable_events_delete_purge_only')
+            conn.execute("CREATE TRIGGER immutable_events_DELETE BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'immutable audit record'); END")
+        reopened=ControlRoom(self.temp.name+'/live',self.temp.name+'/demo')
+        reopened.delete('demo',project)
+        self.assertEqual(reopened.snapshot('demo')['projects'],[])
 
     def test_new_iteration_keeps_prior_artifacts(self):
         project=self.create()
