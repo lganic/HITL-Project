@@ -13,7 +13,6 @@ class Expense:
     category: str
     amount: Decimal
 
-
 def load_expenses(path) -> List[Expense]:
     """Read expenses from a CSV file with date, category, and amount columns.
 

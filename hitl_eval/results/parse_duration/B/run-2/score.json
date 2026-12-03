@@ -1,0 +1,71 @@
+{
+  "scored_utc": "2026-12-03T04:22:28.073957+00:00",
+  "by_test": {
+    "test_I0_basic": "pass",
+    "test_I0_returns_int": "pass",
+    "test_I1_days": "pass",
+    "test_I1_case_insensitive": "pass",
+    "test_I1_long_forms": "error",
+    "test_I2_whitespace": "error",
+    "test_I3_bare_integer_is_seconds": "error",
+    "test_I4_decimals": "error",
+    "test_I4_fractional_seconds_rejected": "pass",
+    "test_I5_order_enforced": "fail",
+    "test_I5_repeat_rejected": "fail",
+    "test_I5_values_not_range_limited": "pass",
+    "test_I6_invalid_strings": "pass",
+    "test_I6_non_string": "pass",
+    "test_I7_zero": "pass"
+  },
+  "passed": 9,
+  "total": 15,
+  "seconds": 3.09,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 15, \"failures\": 2, \"errors\": 4}}}\n",
+    "stderr": "test_I0_basic (test_hidden_duration.HiddenDuration.test_I0_basic) ... ok\ntest_I0_returns_int (test_hidden_duration.HiddenDuration.test_I0_returns_int) ... ok\ntest_I1_case_insensitive (test_hidden_duration.HiddenDuration.test_I1_case_insensitive) ... ok\ntest_I1_days (test_hidden_duration.HiddenDuration.test_I1_days) ... ok\ntest_I1_long_forms (test_hidden_duration.HiddenDuration.test_I1_long_forms) ... ERROR\ntest_I2_whitespace (test_hidden_duration.HiddenDuration.test_I2_whitespace) ... ERROR\ntest_I3_bare_integer_is_seconds (test_hidden_duration.HiddenDuration.test_I3_bare_integer_is_seconds) ... ERROR\ntest_I4_decimals (test_hidden_duration.HiddenDuration.test_I4_decimals) ... ERROR\ntest_I4_fractional_seconds_rejected (test_hidden_duration.HiddenDuration.test_I4_fractional_seconds_rejected) ... ok\ntest_I5_order_enforced (test_hidden_duration.HiddenDuration.test_I5_order_enforced) ... FAIL\ntest_I5_repeat_rejected (test_hidden_duration.HiddenDuration.test_I5_repeat_rejected) ... FAIL\ntest_I5_values_not_range_limited (test_hidden_duration.HiddenDuration.test_I5_values_not_range_limited) ... ok\ntest_I6_invalid_strings (test_hidden_duration.HiddenDuration.test_I6_invalid_strings) ... ok\ntest_I6_non_string (test_hidden_duration.HiddenDuration.test_I6_non_string) ... ok\ntest_I7_zero (test_hidden_duration.HiddenDuration.test_I7_zero) ... ok\n\n======================================================================\nERROR: test_I1_long_forms (test_hidden_duration.HiddenDuration.test_I1_long_forms)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 22, in test_I1_long_forms\n    self.assertEqual(parse_duration(\"2hours5minutes\"), 7500)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 52, in parse_duration\n    raise ValueError(\"malformed duration\")\nValueError: malformed duration\n\n======================================================================\nERROR: test_I2_whitespace (test_hidden_duration.HiddenDuration.test_I2_whitespace)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 30, in test_I2_whitespace\n    self.assertEqual(parse_duration(\"1 h 30 m\"), 5400)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 42, in parse_duration\n    raise ValueError(\"unsupported duration unit\")\nValueError: unsupported duration unit\n\n======================================================================\nERROR: test_I3_bare_integer_is_seconds (test_hidden_duration.HiddenDuration.test_I3_bare_integer_is_seconds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 35, in test_I3_bare_integer_is_seconds\n    self.assertEqual(parse_duration(\"90\"), 90)\n                     ^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 39, in parse_duration\n    raise ValueError(\"missing duration unit\")\nValueError: missing duration unit\n\n======================================================================\nERROR: test_I4_decimals (test_hidden_duration.HiddenDuration.test_I4_decimals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 38, in test_I4_decimals\n    self.assertEqual(parse_duration(\"1.5h\"), 5400)\n                     ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/duration.py\", line 42, in parse_duration\n    raise ValueError(\"unsupported duration unit\")\nValueError: unsupported duration unit\n\n======================================================================\nFAIL: test_I5_order_enforced (test_hidden_duration.HiddenDuration.test_I5_order_enforced)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 46, in test_I5_order_enforced\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_I5_repeat_rejected (test_hidden_duration.HiddenDuration.test_I5_repeat_rejected)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_duration.py\", line 50, in test_I5_repeat_rejected\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 15 tests in 0.080s\n\nFAILED (failures=2, errors=4)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 3,
+      "met": false
+    },
+    "I2": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    },
+    "I3": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    },
+    "I4": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I5": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    }
+  }
+}

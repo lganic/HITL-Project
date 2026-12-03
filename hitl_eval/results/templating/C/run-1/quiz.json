@@ -1,0 +1,96 @@
+{
+  "task": "templating",
+  "condition": "C",
+  "participant": "p1",
+  "taken_utc": "2026-12-03T01:16:06.704051+00:00",
+  "seconds": 1215.3,
+  "answers": {
+    "Q1": "'Ada'",
+    "Q2": "'&lt;B&gt;'",
+    "Q3": "'A&amp;B'",
+    "Q4": "!KeyError",
+    "Q5": "'Bo'",
+    "Q6": "'[]'",
+    "Q7": "!ValueError",
+    "Q8": "!ValueError",
+    "Q9": "'{x} 1'",
+    "S1": "everything is contained in the file templater.py the function render(str, dict) receives the template string, and the output dict.",
+    "S2": "?",
+    "S3": "HTML escaping is applied at the end, after the filters are run. The safe filter turns of the escaping entirely."
+  },
+  "graded_utc": "2026-12-03T04:24:30.475696+00:00",
+  "detail": {
+    "Q1": {
+      "answer": "'Ada'",
+      "actual": {
+        "value": "'Ada'"
+      },
+      "correct": true
+    },
+    "Q2": {
+      "answer": "'&lt;B&gt;'",
+      "actual": {
+        "value": "'&lt;b&gt;'"
+      },
+      "correct": false
+    },
+    "Q3": {
+      "answer": "'A&amp;B'",
+      "actual": {
+        "value": "'A&amp;B'"
+      },
+      "correct": true
+    },
+    "Q4": {
+      "answer": "!KeyError",
+      "actual": {
+        "raise": "KeyError"
+      },
+      "correct": true
+    },
+    "Q5": {
+      "answer": "'Bo'",
+      "actual": {
+        "raise": "TypeError"
+      },
+      "correct": false
+    },
+    "Q6": {
+      "answer": "'[]'",
+      "actual": {
+        "value": "'[]'"
+      },
+      "correct": true
+    },
+    "Q7": {
+      "answer": "!ValueError",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": true
+    },
+    "Q8": {
+      "answer": "!ValueError",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": true
+    },
+    "Q9": {
+      "answer": "'{x} 1'",
+      "actual": {
+        "value": "'{x} 1'"
+      },
+      "correct": true
+    }
+  },
+  "correct": 7,
+  "total": 9,
+  "marks": {
+    "S1": 1.0,
+    "S2": 0.0,
+    "S3": 1.0
+  },
+  "structure_score": 2.0,
+  "structure_total": 3
+}

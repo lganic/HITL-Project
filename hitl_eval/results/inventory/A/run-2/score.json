@@ -1,0 +1,82 @@
+{
+  "scored_utc": "2026-12-03T04:21:35.621798+00:00",
+  "by_test": {
+    "test_I0_add_and_quantity": "pass",
+    "test_I0_remove": "pass",
+    "test_I1_case_insensitive_skus": "fail",
+    "test_I1_uppercase_when_listed": "fail",
+    "test_I2_non_int_quantity": "missing",
+    "test_I2_non_positive_quantity": "pass",
+    "test_I3_over_remove_changes_nothing": "pass",
+    "test_I3_remove_unknown": "error",
+    "test_I4_zero_kept": "fail",
+    "test_I4_unknown_quantity_is_zero": "pass",
+    "test_I5_persisted_immediately": "pass",
+    "test_I5_missing_file_not_created_by_reads": "fail",
+    "test_I5_corrupt_file_rejected": "pass",
+    "test_I6_low_stock_order": "fail",
+    "test_I6_threshold_is_strict": "fail",
+    "test_I7_cli_add_persists": "fail",
+    "test_I7_cli_show": "fail",
+    "test_I7_cli_show_empty": "pass",
+    "test_I8_cli_bad_quantity": "pass",
+    "test_I8_cli_over_remove": "pass",
+    "test_I8_cli_unknown_sku": "pass"
+  },
+  "passed": 11,
+  "total": 21,
+  "seconds": 3.41,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 21, \"failures\": 8, \"errors\": 4}}}\n",
+    "stderr": "test_I0_add_and_quantity (test_hidden_inventory.HiddenInventory.test_I0_add_and_quantity) ... ok\ntest_I0_remove (test_hidden_inventory.HiddenInventory.test_I0_remove) ... ok\ntest_I1_case_insensitive_skus (test_hidden_inventory.HiddenInventory.test_I1_case_insensitive_skus) ... FAIL\ntest_I1_uppercase_when_listed (test_hidden_inventory.HiddenInventory.test_I1_uppercase_when_listed) ... FAIL\ntest_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) ... \n  test_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) (bad=2.5) ... ERROR\n  test_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) (bad='3') ... ERROR\n  test_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) (bad=True) ... ERROR\ntest_I2_non_positive_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_positive_quantity) ... ok\ntest_I3_over_remove_changes_nothing (test_hidden_inventory.HiddenInventory.test_I3_over_remove_changes_nothing) ... ok\ntest_I3_remove_unknown (test_hidden_inventory.HiddenInventory.test_I3_remove_unknown) ... ERROR\ntest_I4_unknown_quantity_is_zero (test_hidden_inventory.HiddenInventory.test_I4_unknown_quantity_is_zero) ... ok\ntest_I4_zero_kept (test_hidden_inventory.HiddenInventory.test_I4_zero_kept) ... FAIL\ntest_I5_corrupt_file_rejected (test_hidden_inventory.HiddenInventory.test_I5_corrupt_file_rejected) ... ok\ntest_I5_missing_file_not_created_by_reads (test_hidden_inventory.HiddenInventory.test_I5_missing_file_not_created_by_reads) ... FAIL\ntest_I5_persisted_immediately (test_hidden_inventory.HiddenInventory.test_I5_persisted_immediately) ... ok\ntest_I6_low_stock_order (test_hidden_inventory.HiddenInventory.test_I6_low_stock_order) ... FAIL\ntest_I6_threshold_is_strict (test_hidden_inventory.HiddenInventory.test_I6_threshold_is_strict) ... FAIL\ntest_I7_cli_add_persists (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_add_persists) ... FAIL\ntest_I7_cli_show (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_show) ... FAIL\ntest_I7_cli_show_empty (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_show_empty) ... ok\ntest_I8_cli_bad_quantity (test_hidden_inventory_cli.HiddenInventory.test_I8_cli_bad_quantity) ... ok\ntest_I8_cli_over_remove (test_hidden_inventory_cli.HiddenInventory.test_I8_cli_over_remove) ... ok\ntest_I8_cli_unknown_sku (test_hidden_inventory_cli.HiddenInventory.test_I8_cli_unknown_sku) ... ok\n\n======================================================================\nERROR: test_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) (bad=2.5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 49, in test_I2_non_int_quantity\n    inv.add(\"ABC\", bad)\n  File \"/project/inventory.py\", line 66, in add\n    self._validate_qty(qty)\n  File \"/project/inventory.py\", line 32, in _validate_qty\n    raise ValueError(\"qty must be a positive integer\")\nValueError: qty must be a positive integer\n\n======================================================================\nERROR: test_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) (bad='3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 49, in test_I2_non_int_quantity\n    inv.add(\"ABC\", bad)\n  File \"/project/inventory.py\", line 66, in add\n    self._validate_qty(qty)\n  File \"/project/inventory.py\", line 32, in _validate_qty\n    raise ValueError(\"qty must be a positive integer\")\nValueError: qty must be a positive integer\n\n======================================================================\nERROR: test_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) (bad=True)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 49, in test_I2_non_int_quantity\n    inv.add(\"ABC\", bad)\n  File \"/project/inventory.py\", line 66, in add\n    self._validate_qty(qty)\n  File \"/project/inventory.py\", line 32, in _validate_qty\n    raise ValueError(\"qty must be a positive integer\")\nValueError: qty must be a positive integer\n\n======================================================================\nERROR: test_I3_remove_unknown (test_hidden_inventory.HiddenInventory.test_I3_remove_unknown)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 72, in test_I3_remove_unknown\n    self.inv().remove(\"NOPE\", 1)\n  File \"/project/inventory.py\", line 82, in remove\n    raise ValueError(f\"not enough stock for {sku!r}: have {current}, requested {qty}\")\nValueError: not enough stock for 'NOPE': have 0, requested 1\n\n======================================================================\nFAIL: test_I1_case_insensitive_skus (test_hidden_inventory.HiddenInventory.test_I1_case_insensitive_skus)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 37, in test_I1_case_insensitive_skus\n    self.assertEqual(inv.quantity(\"ABC-1\"), 3)\nAssertionError: 0 != 3\n\n======================================================================\nFAIL: test_I1_uppercase_when_listed (test_hidden_inventory.HiddenInventory.test_I1_uppercase_when_listed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 43, in test_I1_uppercase_when_listed\n    self.assertEqual(inv.low_stock(5), [(\"ABC\", 1)])\nAssertionError: {'abc': 1} != [('ABC', 1)]\n\n======================================================================\nFAIL: test_I4_zero_kept (test_hidden_inventory.HiddenInventory.test_I4_zero_kept)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 78, in test_I4_zero_kept\n    self.assertEqual(inv.low_stock(1), [(\"ABC\", 0)])\nAssertionError: {'ABC': 0} != [('ABC', 0)]\n\n======================================================================\nFAIL: test_I5_missing_file_not_created_by_reads (test_hidden_inventory.HiddenInventory.test_I5_missing_file_not_created_by_reads)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 91, in test_I5_missing_file_not_created_by_reads\n    self.assertFalse(os.path.exists(self.path))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_I6_low_stock_order (test_hidden_inventory.HiddenInventory.test_I6_low_stock_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 103, in test_I6_low_stock_order\n    self.assertEqual(inv.low_stock(3), [(\"C\", 1), (\"A\", 2), (\"B\", 2)])\nAssertionError: {'B': 2, 'A': 2, 'C': 1} != [('C', 1), ('A', 2), ('B', 2)]\n\n======================================================================\nFAIL: test_I6_threshold_is_strict (test_hidden_inventory.HiddenInventory.test_I6_threshold_is_strict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory.py\", line 108, in test_I6_threshold_is_strict\n    self.assertEqual(inv.low_stock(3), [])\nAssertionError: {} != []\n\n======================================================================\nFAIL: test_I7_cli_add_persists (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_add_persists)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory_cli.py\", line 40, in test_I7_cli_add_persists\n    self.assertEqual(Inventory(self.path).quantity(\"ABC\"), 3)\nAssertionError: 0 != 3\n\n======================================================================\nFAIL: test_I7_cli_show (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_show)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_inventory_cli.py\", line 47, in test_I7_cli_show\n    self.assertEqual(out.splitlines(), [\"A 5\", \"B 2\"])\nAssertionError: Lists differ: ['A: 5', 'B: 2'] != ['A 5', 'B 2']\n\nFirst differing element 0:\n'A: 5'\n'A 5'\n\n- ['A: 5', 'B: 2']\n?    -       -\n\n+ ['A 5', 'B 2']\n\n----------------------------------------------------------------------\nRan 21 tests in 0.154s\n\nFAILED (failures=8, errors=4)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 0,
+      "total": 2,
+      "met": false
+    },
+    "I2": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I3": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I4": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I5": {
+      "passed": 2,
+      "total": 3,
+      "met": false
+    },
+    "I6": {
+      "passed": 0,
+      "total": 2,
+      "met": false
+    },
+    "I7": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I8": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    }
+  }
+}

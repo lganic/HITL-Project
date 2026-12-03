@@ -1,0 +1,82 @@
+{
+  "scored_utc": "2026-12-03T04:21:47.783920+00:00",
+  "by_test": {
+    "test_I0_add_and_quantity": "pass",
+    "test_I0_remove": "pass",
+    "test_I1_case_insensitive_skus": "pass",
+    "test_I1_uppercase_when_listed": "pass",
+    "test_I2_non_int_quantity": "pass",
+    "test_I2_non_positive_quantity": "pass",
+    "test_I3_over_remove_changes_nothing": "pass",
+    "test_I3_remove_unknown": "pass",
+    "test_I4_zero_kept": "pass",
+    "test_I4_unknown_quantity_is_zero": "pass",
+    "test_I5_persisted_immediately": "pass",
+    "test_I5_missing_file_not_created_by_reads": "pass",
+    "test_I5_corrupt_file_rejected": "pass",
+    "test_I6_low_stock_order": "pass",
+    "test_I6_threshold_is_strict": "pass",
+    "test_I7_cli_add_persists": "pass",
+    "test_I7_cli_show": "pass",
+    "test_I7_cli_show_empty": "pass",
+    "test_I8_cli_bad_quantity": "pass",
+    "test_I8_cli_over_remove": "pass",
+    "test_I8_cli_unknown_sku": "pass"
+  },
+  "passed": 21,
+  "total": 21,
+  "seconds": 3.89,
+  "raw": {
+    "exit_code": 0,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": true, \"checks\": {\"python_tests\": {\"passed\": true, \"tests_run\": 21, \"failures\": 0, \"errors\": 0}}}\n",
+    "stderr": "test_I0_add_and_quantity (test_hidden_inventory.HiddenInventory.test_I0_add_and_quantity) ... ok\ntest_I0_remove (test_hidden_inventory.HiddenInventory.test_I0_remove) ... ok\ntest_I1_case_insensitive_skus (test_hidden_inventory.HiddenInventory.test_I1_case_insensitive_skus) ... ok\ntest_I1_uppercase_when_listed (test_hidden_inventory.HiddenInventory.test_I1_uppercase_when_listed) ... ok\ntest_I2_non_int_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_int_quantity) ... ok\ntest_I2_non_positive_quantity (test_hidden_inventory.HiddenInventory.test_I2_non_positive_quantity) ... ok\ntest_I3_over_remove_changes_nothing (test_hidden_inventory.HiddenInventory.test_I3_over_remove_changes_nothing) ... ok\ntest_I3_remove_unknown (test_hidden_inventory.HiddenInventory.test_I3_remove_unknown) ... ok\ntest_I4_unknown_quantity_is_zero (test_hidden_inventory.HiddenInventory.test_I4_unknown_quantity_is_zero) ... ok\ntest_I4_zero_kept (test_hidden_inventory.HiddenInventory.test_I4_zero_kept) ... ok\ntest_I5_corrupt_file_rejected (test_hidden_inventory.HiddenInventory.test_I5_corrupt_file_rejected) ... ok\ntest_I5_missing_file_not_created_by_reads (test_hidden_inventory.HiddenInventory.test_I5_missing_file_not_created_by_reads) ... ok\ntest_I5_persisted_immediately (test_hidden_inventory.HiddenInventory.test_I5_persisted_immediately) ... ok\ntest_I6_low_stock_order (test_hidden_inventory.HiddenInventory.test_I6_low_stock_order) ... ok\ntest_I6_threshold_is_strict (test_hidden_inventory.HiddenInventory.test_I6_threshold_is_strict) ... ok\ntest_I7_cli_add_persists (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_add_persists) ... ok\ntest_I7_cli_show (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_show) ... ok\ntest_I7_cli_show_empty (test_hidden_inventory_cli.HiddenInventory.test_I7_cli_show_empty) ... ok\ntest_I8_cli_bad_quantity (test_hidden_inventory_cli.HiddenInventory.test_I8_cli_bad_quantity) ... ok\ntest_I8_cli_over_remove (test_hidden_inventory_cli.HiddenInventory.test_I8_cli_over_remove) ... ok\ntest_I8_cli_unknown_sku (test_hidden_inventory_cli.HiddenInventory.test_I8_cli_unknown_sku) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.034s\n\nOK\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I3": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I4": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I5": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I8": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    }
+  }
+}

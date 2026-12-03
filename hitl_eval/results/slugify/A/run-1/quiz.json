@@ -1,0 +1,86 @@
+{
+  "task": "slugify",
+  "condition": "A",
+  "participant": "p1",
+  "taken_utc": "2026-12-03T01:54:00.729510+00:00",
+  "seconds": 249.8,
+  "answers": {
+    "Q1": "'Hello, World!'",
+    "Q2": "\"Don't stop\"",
+    "Q3": "'Cafe'",
+    "Q4": "'Salt%20&amp%20Pepper'",
+    "Q5": "'!!!'",
+    "Q6": "'one%20two'",
+    "Q7": "'abc'",
+    "Q8": "'travel'",
+    "Q9": "!ValueError"
+  },
+  "graded_utc": "2026-12-03T04:24:26.899668+00:00",
+  "detail": {
+    "Q1": {
+      "answer": "'Hello, World!'",
+      "actual": {
+        "value": "'hello-world'"
+      },
+      "correct": false
+    },
+    "Q2": {
+      "answer": "\"Don't stop\"",
+      "actual": {
+        "value": "'don-t-stop'"
+      },
+      "correct": false
+    },
+    "Q3": {
+      "answer": "'Cafe'",
+      "actual": {
+        "value": "'cafe'"
+      },
+      "correct": false
+    },
+    "Q4": {
+      "answer": "'Salt%20&amp%20Pepper'",
+      "actual": {
+        "value": "'salt-pepper'"
+      },
+      "correct": false
+    },
+    "Q5": {
+      "answer": "'!!!'",
+      "actual": {
+        "value": "''"
+      },
+      "correct": false
+    },
+    "Q6": {
+      "answer": "'one%20two'",
+      "actual": {
+        "value": "'one-two'"
+      },
+      "correct": false
+    },
+    "Q7": {
+      "answer": "'abc'",
+      "actual": {
+        "value": "'abc'"
+      },
+      "correct": true
+    },
+    "Q8": {
+      "answer": "'travel'",
+      "actual": {
+        "value": "'travel'"
+      },
+      "correct": true
+    },
+    "Q9": {
+      "answer": "!ValueError",
+      "actual": {
+        "raise": "TypeError"
+      },
+      "correct": false
+    }
+  },
+  "correct": 2,
+  "total": 9
+}

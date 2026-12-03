@@ -1,0 +1,71 @@
+{
+  "scored_utc": "2026-12-03T04:22:16.158459+00:00",
+  "by_test": {
+    "test_I0_basic": "pass",
+    "test_I0_returns_int": "pass",
+    "test_I1_days": "pass",
+    "test_I1_case_insensitive": "pass",
+    "test_I1_long_forms": "pass",
+    "test_I2_whitespace": "pass",
+    "test_I3_bare_integer_is_seconds": "pass",
+    "test_I4_decimals": "pass",
+    "test_I4_fractional_seconds_rejected": "pass",
+    "test_I5_order_enforced": "pass",
+    "test_I5_repeat_rejected": "pass",
+    "test_I5_values_not_range_limited": "pass",
+    "test_I6_invalid_strings": "pass",
+    "test_I6_non_string": "pass",
+    "test_I7_zero": "pass"
+  },
+  "passed": 15,
+  "total": 15,
+  "seconds": 3.08,
+  "raw": {
+    "exit_code": 0,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": true, \"checks\": {\"python_tests\": {\"passed\": true, \"tests_run\": 15, \"failures\": 0, \"errors\": 0}}}\n",
+    "stderr": "test_I0_basic (test_hidden_duration.HiddenDuration.test_I0_basic) ... ok\ntest_I0_returns_int (test_hidden_duration.HiddenDuration.test_I0_returns_int) ... ok\ntest_I1_case_insensitive (test_hidden_duration.HiddenDuration.test_I1_case_insensitive) ... ok\ntest_I1_days (test_hidden_duration.HiddenDuration.test_I1_days) ... ok\ntest_I1_long_forms (test_hidden_duration.HiddenDuration.test_I1_long_forms) ... ok\ntest_I2_whitespace (test_hidden_duration.HiddenDuration.test_I2_whitespace) ... ok\ntest_I3_bare_integer_is_seconds (test_hidden_duration.HiddenDuration.test_I3_bare_integer_is_seconds) ... ok\ntest_I4_decimals (test_hidden_duration.HiddenDuration.test_I4_decimals) ... ok\ntest_I4_fractional_seconds_rejected (test_hidden_duration.HiddenDuration.test_I4_fractional_seconds_rejected) ... ok\ntest_I5_order_enforced (test_hidden_duration.HiddenDuration.test_I5_order_enforced) ... ok\ntest_I5_repeat_rejected (test_hidden_duration.HiddenDuration.test_I5_repeat_rejected) ... ok\ntest_I5_values_not_range_limited (test_hidden_duration.HiddenDuration.test_I5_values_not_range_limited) ... ok\ntest_I6_invalid_strings (test_hidden_duration.HiddenDuration.test_I6_invalid_strings) ... ok\ntest_I6_non_string (test_hidden_duration.HiddenDuration.test_I6_non_string) ... ok\ntest_I7_zero (test_hidden_duration.HiddenDuration.test_I7_zero) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 0.005s\n\nOK\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I3": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I4": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I5": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    }
+  }
+}

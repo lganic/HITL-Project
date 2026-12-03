@@ -174,6 +174,11 @@ workspaces/autopilot/   engine state for condition B projects
 - Token counts include only the final attempt of each pipeline agent call, so
   schema-correction retries are slightly under-counted.
 - Human time is checkpoint latency, so it includes any break taken while a gate
-  is open.
+  is open. To log a break, move `created_utc` in the run's `meta.json` later by
+  the break's length; `collect` subtracts the gap between it and the engine's
+  first event (`logged_break_seconds`) from human and wall time. Or take one
+  checkpoint's whole wait out with
+  `python -m hitl_eval.human exclude --task <t> --run <n> --gate <state> --reason "..."`;
+  `meta.json` keeps the raw times and lists every exclusion under `idle_exclusions`.
 - The B policy always takes plan A and the first passing candidate. Those
   choices are deliberately mechanical.

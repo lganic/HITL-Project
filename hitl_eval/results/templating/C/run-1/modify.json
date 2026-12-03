@@ -1,0 +1,24 @@
+{
+  "participant": "p1",
+  "started_utc": "2026-12-03T01:16:40.662112+00:00",
+  "started_epoch": 1796260600.662148,
+  "finished_utc": "2026-12-03T01:30:26.046868+00:00",
+  "seconds": 825.4,
+  "gave_up": false,
+  "change": {
+    "passed": 6,
+    "total": 8,
+    "by_test": {
+      "test_C1_missing_uses_default": "pass",
+      "test_C1_none_and_empty_use_default": "fail",
+      "test_C2_present_value_wins": "pass",
+      "test_C2_argument_with_spaces": "pass",
+      "test_C3_chained_after_default": "pass",
+      "test_C3_default_is_escaped": "pass",
+      "test_C4_dotted_missing_paths": "pass",
+      "test_C5_missing_without_default_still_raises": "fail"
+    }
+  },
+  "regressions": [],
+  "scored_utc": "2026-12-03T01:30:34.198195+00:00"
+}

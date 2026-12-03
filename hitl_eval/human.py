@@ -10,9 +10,14 @@
       -> exports the merged source, the audit trail, human decision time,
          token usage, and interventions.csv (every human decision, for coding).
 
+    python -m hitl_eval.human exclude --task parse_duration --run 1 --gate dev.plan_review --reason "break"
+      -> takes one checkpoint's wait out of the human and wall time (a break taken
+         while the gate was open). The raw times and every exclusion stay in meta.json.
+
 Human time is the sum of checkpoint latencies (gate opened -> decision submitted),
 so agent work isn't counted. Time spent away from the screen while a gate is open
-IS counted. Ask participants not to take breaks mid-run.
+IS counted. Ask participants not to take breaks mid-run; if they do, they log it by
+moving created_utc in meta.json later by the break's length, and collect subtracts it.
 """
 from __future__ import annotations
 
@@ -89,10 +94,58 @@ def collect(args):
                 wall_seconds=round((end - created).total_seconds(), 1),
                 decisions=dict(Counter(f"{gates.get(d['gate_id'], {}).get('state', '?')}:{d['action']}" for d in audit["decisions"])),
                 usage=audit_usage(audit))
+    apply_exclusions(meta, audit)
     write_json(folder / "meta.json", meta)
     print(f"Collected {folder}: merged={merged}, human time to merge {to_merge/60:.1f} min, "
           f"wall {meta['wall_seconds']/60:.1f} min, {len(audit['decisions'])} decisions.")
     print("Fill in the 'category' and 'caught_intent_ids' columns of interventions.csv (see README).")
+
+
+def logged_break_seconds(meta, audit):
+    """Breaks the participant logged by moving meta.json's created_utc later by the break's length.
+
+    The engine's first event is the real start, so the gap between it and created_utc is the
+    total logged break. It is assumed to have been taken while a checkpoint was open (otherwise
+    it would not inflate human time), so it comes off both human and wall time.
+    """
+    first = parse_iso(audit["events"][0]["created"])
+    gap = (parse_iso(meta["created_utc"]) - first).total_seconds()
+    return round(gap, 1) if gap >= 60 else 0.0  # under a minute is just start-up delay
+
+
+def apply_exclusions(meta, audit=None):
+    """Recompute human and wall time: raw values minus logged breaks and excluded checkpoint waits."""
+    meta.setdefault("human_active_seconds_raw", meta["human_active_seconds"])
+    meta.setdefault("wall_seconds_raw", meta["wall_seconds"])
+    if audit is not None:
+        meta["logged_break_seconds"] = logged_break_seconds(meta, audit)
+    gone = meta.get("idle_exclusions", [])
+    removed = meta.get("logged_break_seconds", 0.0) + sum(x["seconds"] for x in gone if x["gate_state"].startswith(DEV_PHASES))
+    meta["human_active_seconds"] = round(meta["human_active_seconds_raw"] - removed, 1)
+    meta["wall_seconds"] = round(meta["wall_seconds_raw"] - removed, 1)
+
+
+def exclude(args):
+    folder = run_dir(args.task, "C", args.run)
+    meta = read_json(folder / "meta.json")
+    audit = read_json(folder / "audit.json")
+    if not audit:
+        raise SystemExit("Collect the run first.")
+    rows = [r for r in sorted(calculate(audit), key=lambda r: r["gate_opened_utc"]) if r["state"] == args.gate]
+    if not rows:
+        raise SystemExit(f"No checkpoint {args.gate!r} in this run.")
+    if not 1 <= args.nth <= len(rows):
+        raise SystemExit(f"{args.gate} occurs {len(rows)} time(s); pick --nth 1..{len(rows)}.")
+    row = rows[args.nth - 1]
+    excluded = meta.setdefault("idle_exclusions", [])
+    if any(x["gate_id"] == row["gate_id"] for x in excluded):
+        raise SystemExit("That checkpoint is already excluded.")
+    excluded.append({"gate_state": args.gate, "gate_id": row["gate_id"], "seconds": round(row["latency_seconds"], 1),
+                     "reason": args.reason, "excluded_utc": now_iso()})
+    apply_exclusions(meta, audit)
+    write_json(folder / "meta.json", meta)
+    print(f"Excluded {row['latency_seconds']/60:.1f} min at {args.gate} (#{args.nth}). Human time to merge is now "
+          f"{meta['human_active_seconds']/60:.1f} min (raw {meta['human_active_seconds_raw']/60:.1f}).")
 
 
 def main(argv=None):
@@ -106,8 +159,14 @@ def main(argv=None):
     c.add_argument("--task", required=True)
     c.add_argument("--run", type=int, required=True)
     c.add_argument("--force", action="store_true")
+    x = sub.add_parser("exclude", help="take one checkpoint's wait (a break) out of the human time")
+    x.add_argument("--task", required=True)
+    x.add_argument("--run", type=int, required=True)
+    x.add_argument("--gate", required=True, help="checkpoint state, e.g. dev.plan_review")
+    x.add_argument("--nth", type=int, default=1, help="which occurrence of that checkpoint, in order (default 1)")
+    x.add_argument("--reason", required=True)
     args = parser.parse_args(argv)
-    start(args) if args.command == "start" else collect(args)
+    {"start": start, "collect": collect, "exclude": exclude}[args.command](args)
 
 
 if __name__ == "__main__":

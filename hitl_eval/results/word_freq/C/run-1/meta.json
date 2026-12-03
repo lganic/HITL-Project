@@ -1,0 +1,36 @@
+{
+  "task": "word_freq",
+  "condition": "C",
+  "project": "prj_bb575b52c7374a85b5d9",
+  "project_name": "eval:word_freq:C:run-1:p1",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\.hitl",
+  "participant": "p1",
+  "prompt": "Create word_freq.py with a function top_words(text, n) that returns the n most common words in text as a list of (word, count) tuples, most common first.",
+  "created_utc": "2026-12-03T02:08:34.091084+00:00",
+  "collected_utc": "2026-12-03T02:34:38.806077+00:00",
+  "ok": true,
+  "merged": true,
+  "final_state": "test.plan_review",
+  "selected_candidate": "A",
+  "dev_rounds": 1,
+  "human_active_seconds": 1241.1,
+  "human_active_seconds_total": 1961.1,
+  "wall_seconds": 1506.0,
+  "decisions": {
+    "req.check:modify": 4,
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 68844,
+    "completion_tokens": 27362,
+    "total_tokens": 96206,
+    "llm_calls": 21
+  },
+  "human_active_seconds_raw": 1961.1,
+  "wall_seconds_raw": 2226.0,
+  "logged_break_seconds": 720.0
+}

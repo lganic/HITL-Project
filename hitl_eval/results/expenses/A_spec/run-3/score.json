@@ -1,0 +1,77 @@
+{
+  "scored_utc": "2026-12-03T04:21:17.482841+00:00",
+  "by_test": {
+    "test_I0_load_basic": "pass",
+    "test_I1_amount_formats": "pass",
+    "test_I2_non_iso_dates_rejected": "pass",
+    "test_I3_error_names_line": "pass",
+    "test_I3_blank_lines_skipped_but_counted": "pass",
+    "test_I4_empty_category_rejected": "pass",
+    "test_I6_flexible_header": "pass",
+    "test_I6_missing_column": "pass",
+    "test_I8_report_format": "missing",
+    "test_I8_report_error": "missing",
+    "test_I8_report_missing_file": "missing",
+    "test_I0_monthly_basic": "pass",
+    "test_I1_exact_totals": "pass",
+    "test_I4_categories_normalized": "pass",
+    "test_I5_refunds": "pass",
+    "test_I7_ordering": "pass"
+  },
+  "passed": 13,
+  "total": 16,
+  "seconds": 3.63,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 14, \"failures\": 0, \"errors\": 1}}}\n",
+    "stderr": "test_I0_load_basic (test_hidden_expenses.HiddenExpenses.test_I0_load_basic) ... ok\ntest_I1_amount_formats (test_hidden_expenses.HiddenExpenses.test_I1_amount_formats) ... ok\ntest_I2_non_iso_dates_rejected (test_hidden_expenses.HiddenExpenses.test_I2_non_iso_dates_rejected) ... ok\ntest_I3_blank_lines_skipped_but_counted (test_hidden_expenses.HiddenExpenses.test_I3_blank_lines_skipped_but_counted) ... ok\ntest_I3_error_names_line (test_hidden_expenses.HiddenExpenses.test_I3_error_names_line) ... ok\ntest_I4_empty_category_rejected (test_hidden_expenses.HiddenExpenses.test_I4_empty_category_rejected) ... ok\ntest_I6_flexible_header (test_hidden_expenses.HiddenExpenses.test_I6_flexible_header) ... ok\ntest_I6_missing_column (test_hidden_expenses.HiddenExpenses.test_I6_missing_column) ... ok\ntest_hidden_report (unittest.loader._FailedTest.test_hidden_report) ... ERROR\ntest_I0_monthly_basic (test_hidden_summary.HiddenExpenses.test_I0_monthly_basic) ... ok\ntest_I1_exact_totals (test_hidden_summary.HiddenExpenses.test_I1_exact_totals) ... ok\ntest_I4_categories_normalized (test_hidden_summary.HiddenExpenses.test_I4_categories_normalized) ... ok\ntest_I5_refunds (test_hidden_summary.HiddenExpenses.test_I5_refunds) ... ok\ntest_I7_ordering (test_hidden_summary.HiddenExpenses.test_I7_ordering) ... ok\n\n======================================================================\nERROR: test_hidden_report (unittest.loader._FailedTest.test_hidden_report)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_hidden_report\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 396, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/project/tests/test_hidden_report.py\", line 7, in <module>\n    from report import main\nModuleNotFoundError: No module named 'report'\n\n\n----------------------------------------------------------------------\nRan 14 tests in 0.020s\n\nFAILED (errors=1)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I3": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I4": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I5": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I8": {
+      "passed": 0,
+      "total": 3,
+      "met": false
+    }
+  }
+}

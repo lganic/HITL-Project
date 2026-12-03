@@ -1,0 +1,77 @@
+{
+  "scored_utc": "2026-12-03T04:21:01.881499+00:00",
+  "by_test": {
+    "test_I0_load_basic": "pass",
+    "test_I1_amount_formats": "error",
+    "test_I2_non_iso_dates_rejected": "pass",
+    "test_I3_error_names_line": "pass",
+    "test_I3_blank_lines_skipped_but_counted": "fail",
+    "test_I4_empty_category_rejected": "pass",
+    "test_I6_flexible_header": "error",
+    "test_I6_missing_column": "pass",
+    "test_I8_report_format": "missing",
+    "test_I8_report_error": "missing",
+    "test_I8_report_missing_file": "missing",
+    "test_I0_monthly_basic": "pass",
+    "test_I1_exact_totals": "pass",
+    "test_I4_categories_normalized": "fail",
+    "test_I5_refunds": "pass",
+    "test_I7_ordering": "fail"
+  },
+  "passed": 8,
+  "total": 16,
+  "seconds": 3.83,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 14, \"failures\": 3, \"errors\": 3}}}\n",
+    "stderr": "test_I0_load_basic (test_hidden_expenses.HiddenExpenses.test_I0_load_basic) ... ok\ntest_I1_amount_formats (test_hidden_expenses.HiddenExpenses.test_I1_amount_formats) ... ERROR\ntest_I2_non_iso_dates_rejected (test_hidden_expenses.HiddenExpenses.test_I2_non_iso_dates_rejected) ... ok\ntest_I3_blank_lines_skipped_but_counted (test_hidden_expenses.HiddenExpenses.test_I3_blank_lines_skipped_but_counted) ... FAIL\ntest_I3_error_names_line (test_hidden_expenses.HiddenExpenses.test_I3_error_names_line) ... ok\ntest_I4_empty_category_rejected (test_hidden_expenses.HiddenExpenses.test_I4_empty_category_rejected) ... ok\ntest_I6_flexible_header (test_hidden_expenses.HiddenExpenses.test_I6_flexible_header) ... ERROR\ntest_I6_missing_column (test_hidden_expenses.HiddenExpenses.test_I6_missing_column) ... ok\ntest_hidden_report (unittest.loader._FailedTest.test_hidden_report) ... ERROR\ntest_I0_monthly_basic (test_hidden_summary.HiddenExpenses.test_I0_monthly_basic) ... ok\ntest_I1_exact_totals (test_hidden_summary.HiddenExpenses.test_I1_exact_totals) ... ok\ntest_I4_categories_normalized (test_hidden_summary.HiddenExpenses.test_I4_categories_normalized) ... FAIL\ntest_I5_refunds (test_hidden_summary.HiddenExpenses.test_I5_refunds) ... ok\ntest_I7_ordering (test_hidden_summary.HiddenExpenses.test_I7_ordering) ... FAIL\n\n======================================================================\nERROR: test_I1_amount_formats (test_hidden_expenses.HiddenExpenses.test_I1_amount_formats)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/expenses.py\", line 44, in load_expenses\n    amount = Decimal(row[\"amount\"].strip())\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndecimal.InvalidOperation: [<class 'decimal.ConversionSyntax'>]\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_expenses.py\", line 37, in test_I1_amount_formats\n    rows = self.load(HEADER + '2026-01-01,a,$12.50\\n2026-01-02,a,\"1,234.56\"\\n2026-01-03,a, 7 \\n')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/tests/test_hidden_expenses.py\", line 28, in load\n    return load_expenses(self.csv(text))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/expenses.py\", line 48, in load_expenses\n    raise ValueError(f\"Invalid expense on CSV line {line_number}: {exc}\") from exc\nValueError: Invalid expense on CSV line 2: [<class 'decimal.ConversionSyntax'>]\n\n======================================================================\nERROR: test_I6_flexible_header (test_hidden_expenses.HiddenExpenses.test_I6_flexible_header)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_expenses.py\", line 62, in test_I6_flexible_header\n    [e] = self.load(\"Amount , DATE,Category,note\\n12.50,2026-01-05,food,lunch\\n\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/tests/test_hidden_expenses.py\", line 28, in load\n    return load_expenses(self.csv(text))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/expenses.py\", line 29, in load_expenses\n    raise ValueError(\"CSV must contain date, category and amount columns\")\nValueError: CSV must contain date, category and amount columns\n\n======================================================================\nERROR: test_hidden_report (unittest.loader._FailedTest.test_hidden_report)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_hidden_report\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 396, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/project/tests/test_hidden_report.py\", line 7, in <module>\n    from report import main\nModuleNotFoundError: No module named 'report'\n\n\n======================================================================\nFAIL: test_I3_blank_lines_skipped_but_counted (test_hidden_expenses.HiddenExpenses.test_I3_blank_lines_skipped_but_counted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_expenses.py\", line 55, in test_I3_blank_lines_skipped_but_counted\n    self.assertIn(\"line 4\", str(cm.exception).lower())\nAssertionError: 'line 4' not found in \"invalid expense on csv line 3: [<class 'decimal.conversionsyntax'>]\"\n\n======================================================================\nFAIL: test_I4_categories_normalized (test_hidden_summary.HiddenExpenses.test_I4_categories_normalized)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_summary.py\", line 42, in test_I4_categories_normalized\n    self.assertEqual(totals, {\"2026-01\": {\"food\": Decimal(\"3\")}})\nAssertionError: {'2026-01': {'Food': Decimal('1'), 'FOOD': Decimal('2')}} != {'2026-01': {'food': Decimal('3')}}\n- {'2026-01': {'FOOD': Decimal('2'), 'Food': Decimal('1')}}\n+ {'2026-01': {'food': Decimal('3')}}\n\n======================================================================\nFAIL: test_I7_ordering (test_hidden_summary.HiddenExpenses.test_I7_ordering)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_summary.py\", line 51, in test_I7_ordering\n    self.assertEqual(list(totals), [\"2025-12\", \"2026-01\", \"2026-02\"])\nAssertionError: Lists differ: ['2026-02', '2025-12', '2026-01'] != ['2025-12', '2026-01', '2026-02']\n\nFirst differing element 0:\n'2026-02'\n'2025-12'\n\n- ['2026-02', '2025-12', '2026-01']\n+ ['2025-12', '2026-01', '2026-02']\n\n----------------------------------------------------------------------\nRan 14 tests in 0.170s\n\nFAILED (failures=3, errors=3)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I2": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I3": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I4": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I5": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I6": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I7": {
+      "passed": 0,
+      "total": 1,
+      "met": false
+    },
+    "I8": {
+      "passed": 0,
+      "total": 3,
+      "met": false
+    }
+  }
+}

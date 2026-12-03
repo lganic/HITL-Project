@@ -1,0 +1,86 @@
+{
+  "task": "parse_duration",
+  "condition": "C",
+  "participant": "p1",
+  "taken_utc": "2026-12-03T04:17:35.089490+00:00",
+  "seconds": 111.5,
+  "answers": {
+    "Q1": "5400",
+    "Q2": "90",
+    "Q3": "5400",
+    "Q4": "5400",
+    "Q5": "7200",
+    "Q6": "!TypeError",
+    "Q7": "60",
+    "Q8": "30",
+    "Q9": "9000"
+  },
+  "graded_utc": "2026-12-03T04:24:23.636568+00:00",
+  "detail": {
+    "Q1": {
+      "answer": "5400",
+      "actual": {
+        "value": "5400"
+      },
+      "correct": true
+    },
+    "Q2": {
+      "answer": "90",
+      "actual": {
+        "value": "90"
+      },
+      "correct": true
+    },
+    "Q3": {
+      "answer": "5400",
+      "actual": {
+        "value": "5400"
+      },
+      "correct": true
+    },
+    "Q4": {
+      "answer": "5400",
+      "actual": {
+        "value": "5400"
+      },
+      "correct": true
+    },
+    "Q5": {
+      "answer": "7200",
+      "actual": {
+        "value": "7200"
+      },
+      "correct": true
+    },
+    "Q6": {
+      "answer": "!TypeError",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q7": {
+      "answer": "60",
+      "actual": {
+        "raise": "TypeError"
+      },
+      "correct": false
+    },
+    "Q8": {
+      "answer": "30",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q9": {
+      "answer": "9000",
+      "actual": {
+        "value": "9000"
+      },
+      "correct": true
+    }
+  },
+  "correct": 6,
+  "total": 9
+}

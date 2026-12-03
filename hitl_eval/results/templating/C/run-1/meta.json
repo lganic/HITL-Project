@@ -1,0 +1,39 @@
+{
+  "task": "templating",
+  "condition": "C",
+  "project": "prj_ca63558aab6c44538ea1",
+  "project_name": "eval:templating:C:run-1:p1",
+  "workspace": "C:\\Users\\sidwi\\fw11\\HITL-Project\\.hitl",
+  "participant": "p1",
+  "prompt": "Build a small text template engine in Python. templating.py must provide render(template, context), where template is a string that uses {{ ... }} placeholders with optional filters (for example {{ name|upper }}) and context is a dict. It returns the rendered string.",
+  "created_utc": "2026-12-03T00:05:24.078860+00:00",
+  "collected_utc": "2026-12-03T00:40:15.540822+00:00",
+  "ok": true,
+  "merged": true,
+  "final_state": "test.plan_review",
+  "selected_candidate": "A",
+  "dev_rounds": 3,
+  "human_active_seconds": 1553.5,
+  "human_active_seconds_total": 1553.5,
+  "wall_seconds": 2038.5,
+  "decisions": {
+    "req.check:modify": 7,
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:modify": 1,
+    "dev.plan_review:approve": 2,
+    "dev.final:modify": 2,
+    "dev.final:reject": 1,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 271653,
+    "completion_tokens": 73267,
+    "total_tokens": 344920,
+    "llm_calls": 43
+  },
+  "human_active_seconds_raw": 1553.5,
+  "wall_seconds_raw": 2038.5,
+  "logged_break_seconds": 0.0
+}

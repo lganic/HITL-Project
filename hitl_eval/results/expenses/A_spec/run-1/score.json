@@ -1,0 +1,77 @@
+{
+  "scored_utc": "2026-12-03T04:21:10.057062+00:00",
+  "by_test": {
+    "test_I0_load_basic": "pass",
+    "test_I1_amount_formats": "pass",
+    "test_I2_non_iso_dates_rejected": "pass",
+    "test_I3_error_names_line": "pass",
+    "test_I3_blank_lines_skipped_but_counted": "pass",
+    "test_I4_empty_category_rejected": "pass",
+    "test_I6_flexible_header": "pass",
+    "test_I6_missing_column": "pass",
+    "test_I8_report_format": "pass",
+    "test_I8_report_error": "pass",
+    "test_I8_report_missing_file": "pass",
+    "test_I0_monthly_basic": "pass",
+    "test_I1_exact_totals": "pass",
+    "test_I4_categories_normalized": "pass",
+    "test_I5_refunds": "pass",
+    "test_I7_ordering": "pass"
+  },
+  "passed": 16,
+  "total": 16,
+  "seconds": 3.83,
+  "raw": {
+    "exit_code": 0,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": true, \"checks\": {\"python_tests\": {\"passed\": true, \"tests_run\": 16, \"failures\": 0, \"errors\": 0}}}\n",
+    "stderr": "test_I0_load_basic (test_hidden_expenses.HiddenExpenses.test_I0_load_basic) ... ok\ntest_I1_amount_formats (test_hidden_expenses.HiddenExpenses.test_I1_amount_formats) ... ok\ntest_I2_non_iso_dates_rejected (test_hidden_expenses.HiddenExpenses.test_I2_non_iso_dates_rejected) ... ok\ntest_I3_blank_lines_skipped_but_counted (test_hidden_expenses.HiddenExpenses.test_I3_blank_lines_skipped_but_counted) ... ok\ntest_I3_error_names_line (test_hidden_expenses.HiddenExpenses.test_I3_error_names_line) ... ok\ntest_I4_empty_category_rejected (test_hidden_expenses.HiddenExpenses.test_I4_empty_category_rejected) ... ok\ntest_I6_flexible_header (test_hidden_expenses.HiddenExpenses.test_I6_flexible_header) ... ok\ntest_I6_missing_column (test_hidden_expenses.HiddenExpenses.test_I6_missing_column) ... ok\ntest_I8_report_error (test_hidden_report.HiddenExpenses.test_I8_report_error) ... ok\ntest_I8_report_format (test_hidden_report.HiddenExpenses.test_I8_report_format) ... ok\ntest_I8_report_missing_file (test_hidden_report.HiddenExpenses.test_I8_report_missing_file) ... ok\ntest_I0_monthly_basic (test_hidden_summary.HiddenExpenses.test_I0_monthly_basic) ... ok\ntest_I1_exact_totals (test_hidden_summary.HiddenExpenses.test_I1_exact_totals) ... ok\ntest_I4_categories_normalized (test_hidden_summary.HiddenExpenses.test_I4_categories_normalized) ... ok\ntest_I5_refunds (test_hidden_summary.HiddenExpenses.test_I5_refunds) ... ok\ntest_I7_ordering (test_hidden_summary.HiddenExpenses.test_I7_ordering) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.027s\n\nOK\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I3": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I4": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I5": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    },
+    "I8": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    }
+  }
+}

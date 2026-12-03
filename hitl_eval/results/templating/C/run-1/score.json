@@ -1,0 +1,81 @@
+{
+  "scored_utc": "2026-12-03T04:23:37.126821+00:00",
+  "by_test": {
+    "test_I0_basic": "pass",
+    "test_I0_multiple_placeholders": "pass",
+    "test_I1_whitespace_optional": "pass",
+    "test_I1_single_braces_untouched": "pass",
+    "test_I2_dotted_dict": "pass",
+    "test_I2_dotted_attribute": "error",
+    "test_I2_deep_mixed": "error",
+    "test_I3_missing_raises_with_name": "fail",
+    "test_I3_missing_top_level": "pass",
+    "test_I4_escaped_by_default": "pass",
+    "test_I4_safe_filter": "pass",
+    "test_I4_template_text_not_escaped": "pass",
+    "test_I5_filters": "pass",
+    "test_I5_chained_with_spaces": "pass",
+    "test_I5_unknown_filter": "fail",
+    "test_I6_non_strings": "pass",
+    "test_I6_none_is_empty": "pass",
+    "test_I7_unterminated": "pass",
+    "test_I7_empty_placeholder": "pass",
+    "test_I8_filters_before_escaping": "pass"
+  },
+  "passed": 16,
+  "total": 20,
+  "seconds": 3.0,
+  "raw": {
+    "exit_code": 1,
+    "stopped": null,
+    "stdout": "HITL_RESULT={\"passed\": false, \"checks\": {\"python_tests\": {\"passed\": false, \"tests_run\": 20, \"failures\": 2, \"errors\": 2}}}\n",
+    "stderr": "test_I0_basic (test_hidden_templating.HiddenTemplating.test_I0_basic) ... ok\ntest_I0_multiple_placeholders (test_hidden_templating.HiddenTemplating.test_I0_multiple_placeholders) ... ok\ntest_I1_single_braces_untouched (test_hidden_templating.HiddenTemplating.test_I1_single_braces_untouched) ... ok\ntest_I1_whitespace_optional (test_hidden_templating.HiddenTemplating.test_I1_whitespace_optional) ... ok\ntest_I2_deep_mixed (test_hidden_templating.HiddenTemplating.test_I2_deep_mixed) ... ERROR\ntest_I2_dotted_attribute (test_hidden_templating.HiddenTemplating.test_I2_dotted_attribute) ... ERROR\ntest_I2_dotted_dict (test_hidden_templating.HiddenTemplating.test_I2_dotted_dict) ... ok\ntest_I3_missing_raises_with_name (test_hidden_templating.HiddenTemplating.test_I3_missing_raises_with_name) ... FAIL\ntest_I3_missing_top_level (test_hidden_templating.HiddenTemplating.test_I3_missing_top_level) ... ok\ntest_I4_escaped_by_default (test_hidden_templating.HiddenTemplating.test_I4_escaped_by_default) ... ok\ntest_I4_safe_filter (test_hidden_templating.HiddenTemplating.test_I4_safe_filter) ... ok\ntest_I4_template_text_not_escaped (test_hidden_templating.HiddenTemplating.test_I4_template_text_not_escaped) ... ok\ntest_I5_chained_with_spaces (test_hidden_templating.HiddenTemplating.test_I5_chained_with_spaces) ... ok\ntest_I5_filters (test_hidden_templating.HiddenTemplating.test_I5_filters) ... ok\ntest_I5_unknown_filter (test_hidden_templating.HiddenTemplating.test_I5_unknown_filter) ... FAIL\ntest_I6_non_strings (test_hidden_templating.HiddenTemplating.test_I6_non_strings) ... ok\ntest_I6_none_is_empty (test_hidden_templating.HiddenTemplating.test_I6_none_is_empty) ... ok\ntest_I7_empty_placeholder (test_hidden_templating.HiddenTemplating.test_I7_empty_placeholder) ... ok\ntest_I7_unterminated (test_hidden_templating.HiddenTemplating.test_I7_unterminated) ... ok\ntest_I8_filters_before_escaping (test_hidden_templating.HiddenTemplating.test_I8_filters_before_escaping) ... ok\n\n======================================================================\nERROR: test_I2_deep_mixed (test_hidden_templating.HiddenTemplating.test_I2_deep_mixed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 30, in test_I2_deep_mixed\n    self.assertEqual(render(\"{{ a.b.c }}\", context), \"deep\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 83, in render\n    output.append(_render_placeholder(value, context))\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 55, in _render_placeholder\n    value = value[segment]\n            ~~~~~^^^^^^^^^\nTypeError: 'types.SimpleNamespace' object is not subscriptable\n\n======================================================================\nERROR: test_I2_dotted_attribute (test_hidden_templating.HiddenTemplating.test_I2_dotted_attribute)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 26, in test_I2_dotted_attribute\n    self.assertEqual(render(\"{{ user.name }}\", {\"user\": SimpleNamespace(name=\"Bo\")}), \"Bo\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 83, in render\n    output.append(_render_placeholder(value, context))\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/templating.py\", line 55, in _render_placeholder\n    value = value[segment]\n            ~~~~~^^^^^^^^^\nTypeError: 'types.SimpleNamespace' object is not subscriptable\n\n======================================================================\nFAIL: test_I3_missing_raises_with_name (test_hidden_templating.HiddenTemplating.test_I3_missing_raises_with_name)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 35, in test_I3_missing_raises_with_name\n    self.assertIn(\"user.email\", str(cm.exception))\nAssertionError: 'user.email' not found in \"'email'\"\n\n======================================================================\nFAIL: test_I5_unknown_filter (test_hidden_templating.HiddenTemplating.test_I5_unknown_filter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/tests/test_hidden_templating.py\", line 61, in test_I5_unknown_filter\n    self.assertIn(\"shout\", str(cm.exception))\nAssertionError: 'shout' not found in 'Unknown filter'\n\n----------------------------------------------------------------------\nRan 20 tests in 0.047s\n\nFAILED (failures=2, errors=2)\n"
+  },
+  "intent": {
+    "I0": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I1": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I2": {
+      "passed": 1,
+      "total": 3,
+      "met": false
+    },
+    "I3": {
+      "passed": 1,
+      "total": 2,
+      "met": false
+    },
+    "I4": {
+      "passed": 3,
+      "total": 3,
+      "met": true
+    },
+    "I5": {
+      "passed": 2,
+      "total": 3,
+      "met": false
+    },
+    "I6": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I7": {
+      "passed": 2,
+      "total": 2,
+      "met": true
+    },
+    "I8": {
+      "passed": 1,
+      "total": 1,
+      "met": true
+    }
+  }
+}

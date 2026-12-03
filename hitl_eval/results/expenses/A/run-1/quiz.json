@@ -1,0 +1,90 @@
+{
+  "task": "expenses",
+  "condition": "A",
+  "participant": "p1",
+  "taken_utc": "2026-12-03T02:54:07.089964+00:00",
+  "seconds": 243.0,
+  "answers": {
+    "Q1": "?",
+    "Q2": "3",
+    "Q3": "0",
+    "Q4": "!ValueError",
+    "Q5": "!ValueError",
+    "Q6": "0.3",
+    "Q7": "1",
+    "Q8": "0",
+    "S1": "?",
+    "S2": "2 - 4 are loaded correctly, then the file does not load further.",
+    "S3": "report.py reuses monthly_totals",
+    "S4": "its a dict internally."
+  },
+  "graded_utc": "2026-12-03T04:24:20.552580+00:00",
+  "detail": {
+    "Q1": {
+      "answer": "?",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q2": {
+      "answer": "3",
+      "actual": {
+        "value": "{'2026-01': {'Food': '1', 'FOOD': '2'}}"
+      },
+      "correct": false
+    },
+    "Q3": {
+      "answer": "0",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q4": {
+      "answer": "!ValueError",
+      "actual": {
+        "value": "{'2026-01': {'food': '-5'}}"
+      },
+      "correct": false
+    },
+    "Q5": {
+      "answer": "!ValueError",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": true
+    },
+    "Q6": {
+      "answer": "0.3",
+      "actual": {
+        "value": "{'2026-01': {'a': '0.30'}}"
+      },
+      "correct": false
+    },
+    "Q7": {
+      "answer": "1",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q8": {
+      "answer": "0",
+      "actual": {
+        "value": "2"
+      },
+      "correct": false
+    }
+  },
+  "correct": 1,
+  "total": 8,
+  "marks": {
+    "S1": 0.0,
+    "S2": 0.5,
+    "S3": 1.0,
+    "S4": 0.0
+  },
+  "structure_score": 1.5,
+  "structure_total": 4
+}

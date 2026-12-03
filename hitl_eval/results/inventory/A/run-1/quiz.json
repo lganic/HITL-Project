@@ -1,0 +1,90 @@
+{
+  "task": "inventory",
+  "condition": "A",
+  "participant": "p1",
+  "taken_utc": "2026-12-02T18:59:01.437639+00:00",
+  "seconds": 352.3,
+  "answers": {
+    "Q1": "3",
+    "Q2": "!Error",
+    "Q3": "{'A': {0, True}}",
+    "Q4": "!Error",
+    "Q5": "!Error",
+    "Q6": "'ok'",
+    "Q7": "{'B': [2, False], 'A': [2, False], 'C': {1, False}}",
+    "Q8": "'ok'",
+    "S1": "The CLI file manages the JSON file, and modifications are controlled via the inventory.py file. The saved JSON is a lookup which maps the stock sku to the amount of that stock.",
+    "S2": "Skus are normalized when they are passed to add / remove in the inventory",
+    "S3": "I would need to change the inventory to support the new functionality, as well as changing the cli to add the new hooks",
+    "S4": "a full rewrite"
+  },
+  "graded_utc": "2026-12-03T01:54:18.403927+00:00",
+  "detail": {
+    "Q1": {
+      "answer": "3",
+      "actual": {
+        "value": "0"
+      },
+      "correct": false
+    },
+    "Q2": {
+      "answer": "!Error",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q3": {
+      "answer": "{'A': {0, True}}",
+      "actual": {
+        "value": "{'A': 0}"
+      },
+      "correct": false
+    },
+    "Q4": {
+      "answer": "!Error",
+      "actual": {
+        "value": "0"
+      },
+      "correct": false
+    },
+    "Q5": {
+      "answer": "!Error",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q6": {
+      "answer": "'ok'",
+      "actual": {
+        "raise": "ValueError"
+      },
+      "correct": false
+    },
+    "Q7": {
+      "answer": "{'B': [2, False], 'A': [2, False], 'C': {1, False}}",
+      "actual": {
+        "value": "{'A': 2, 'B': 2, 'C': 1}"
+      },
+      "correct": false
+    },
+    "Q8": {
+      "answer": "'ok'",
+      "actual": {
+        "value": "1"
+      },
+      "correct": false
+    }
+  },
+  "correct": 0,
+  "total": 8,
+  "marks": {
+    "S1": 1.0,
+    "S2": 0.0,
+    "S3": 1.0,
+    "S4": 1.0
+  },
+  "structure_score": 3.0,
+  "structure_total": 4
+}
