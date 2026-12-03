@@ -77,6 +77,7 @@ restricted to the Docker runner, as before.
 | Workflow tasks | Every state across the six workflows, current owner and visited/pending status |
 | All artifacts | Complete immutable artifact versions, including prior iterations and explanations |
 | Activity | Chronological engine events and human decisions with reasons |
+| Rewind last decision | Undo your latest approve / reject / modify and reopen the checkpoint where you made it, with the project data exactly as it was then. Repeat to step further back. Agent output produced since stays in the audit history but is no longer used. Refused while agents are working |
 | Recover interrupted work | Recover a failed operation; active leases still prevent premature recovery |
 | Request source rework | Return from stopped testing to development planning with corrections |
 | Download | Full audit JSON, accepted source ZIP, or testing source ZIP |

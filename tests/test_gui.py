@@ -178,6 +178,21 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.action(project,'recover')['status'],'done')
         self.assertEqual(self.state(project)['project']['status'],'ready')
 
+    def test_rewind_last_decision_from_gui(self):
+        project=self.create()
+        self.action(project,'run')
+        self.assertIsNone(self.state(project)['rewind'])
+        first=self.state(project)['gate']['state']
+        self.assertEqual(self.decide(project)['status'],'done')
+        self.action(project,'run')
+        undo=self.state(project)['rewind']
+        self.assertEqual((undo['state'],undo['action'],undo['rewindable']),(first,'approve',True))
+        self.assertEqual(self.action(project,'rewind',actor='GUI reviewer')['status'],'done')
+        state=self.state(project)
+        self.assertEqual((state['project']['state'],state['project']['status'],state['gate']['state']),(first,'waiting',first))
+        self.assertEqual(state['events'][-2]['type'],'human_rewind')
+        self.assertIsNone(state['rewind'])
+
     def test_delete_project_keeps_others_and_audit_immutable(self):
         keep,doomed=self.create(),self.create()
         for project in (keep,doomed):

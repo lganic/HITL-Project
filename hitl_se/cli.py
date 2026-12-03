@@ -107,7 +107,7 @@ def console(engine, project, actor):
             name = input("Project name: ").strip()
             goal = input("Stakeholder task / requirements: ").strip()
             project = engine.store.create(name, goal, token)
-    display("Human control room. Agents stop at every checkpoint. No automatic approval.\nCommands: run, step, show, artifacts, artifact ID, compare, decide, recover, rework, log, export PATH, quit")
+    display("Human control room. Agents stop at every checkpoint. No automatic approval.\nCommands: run, step, show, artifacts, artifact ID, compare, decide, rewind, recover, rework, log, export PATH, quit")
     while True:
         status(engine, project)
         try:
@@ -142,6 +142,12 @@ def console(engine, project, actor):
                 result = engine.decide(project, gate["id"], gate["digest"], action, feedback, payload, actor, token)
                 if action == "info":
                     display(engine.store.artifact(result))
+            elif cmd == "rewind":
+                undone = engine.store.rewind_target(project)
+                if not undone:
+                    raise WorkflowError("There is no decision to rewind")
+                if input(f"Undo '{undone['action']}' at {undone['state']}? [y/N]: ").strip().lower() == "y":
+                    engine.rewind(project, actor, token)
             elif cmd == "recover":
                 engine.recover(project, token)
             elif cmd == "rework":
@@ -151,7 +157,7 @@ def console(engine, project, actor):
             elif cmd == "export":
                 display(export_source(engine, project, argument.strip()))
             else:
-                display("Use run, step, show, artifacts, artifact ID, compare, decide, recover, rework, log, export PATH, quit")
+                display("Use run, step, show, artifacts, artifact ID, compare, decide, rewind, recover, rework, log, export PATH, quit")
         except WorkflowError as exc:
             display("Stopped: " + str(exc))
         except (EOFError, KeyboardInterrupt):
@@ -176,7 +182,7 @@ def main(argv=None):
     p.add_argument("--goal", required=True)
     p = sub.add_parser("console")
     p.add_argument("project", nargs="?")
-    for cmd in ("run", "step", "inspect", "log", "artifacts", "recover", "compare"):
+    for cmd in ("run", "step", "inspect", "log", "artifacts", "recover", "rewind", "compare"):
         p = sub.add_parser(cmd)
         p.add_argument("project")
     p = sub.add_parser("artifact")
@@ -235,6 +241,9 @@ def main(argv=None):
             display(result)
         elif args.command == "recover":
             engine.recover(args.project, store.keyfile.read_text().strip())
+        elif args.command == "rewind":
+            display(engine.rewind(args.project, args.actor, store.keyfile.read_text().strip()))
+            status(engine, args.project)
         elif args.command == "rework":
             engine.source_rework(args.project, args.feedback, store.keyfile.read_text().strip())
         elif args.command == "export-source":

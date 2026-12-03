@@ -525,6 +525,19 @@ class Engine:
         next_state = {"dev.evaluate": "dev.plan_review", "test.execute": "test.policy"}.get(p["state"], p["state"])
         self.store.recover(project, token, next_state)
 
+    def rewind(self, project, actor, token):
+        """Undo the latest approve/reject/modify and reopen the checkpoint where it was made."""
+        self.store.authenticate(token)
+        p = self.store.project(project)
+        if p["status"] == "running" and (p["lease_until"] or 0) > time.time():
+            raise WorkflowError("Agents are still working; wait for them to stop before rewinding")
+        for execution in self.store.executions(project):
+            if execution["status"] == "running":
+                self.runner.cancel(execution["id"])
+        undone = self.store.rewind(project, actor, token)
+        self.step(project)
+        return undone
+
     def source_rework(self, project, feedback, token):
         if not feedback.strip():
             raise WorkflowError("Describe the needed source correction")

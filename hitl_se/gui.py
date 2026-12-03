@@ -103,7 +103,7 @@ class ControlRoom:
                 gate = decode(row, ('proposal',)) if row else None
                 artifacts = [dict(r) for r in conn.execute('SELECT id,kind,version,producer,hash,iteration,created FROM artifacts WHERE project=? ORDER BY rowid', (project,))]
                 events = [decode(r, ('payload',)) for r in conn.execute('SELECT * FROM events WHERE project=? ORDER BY id', (project,))]
-            result.update(project=p, gate=gate, artifacts=artifacts, events=events)
+            result.update(project=p, gate=gate, artifacts=artifacts, events=events, rewind=store.rewind_target(project))
         return result
 
     def create(self, mode, name, goal):
@@ -114,7 +114,7 @@ class ControlRoom:
         return {'project': store.create(name, goal, store.keyfile.read_text().strip())}
 
     def start(self, mode, project, operation, args):
-        if operation not in {'run', 'step', 'decide', 'recover', 'rework'}:
+        if operation not in {'run', 'step', 'decide', 'recover', 'rework', 'rewind'}:
             raise WorkflowError('Unknown operation')
         with self.lock:
             key = (mode, project)
@@ -149,6 +149,8 @@ class ControlRoom:
                             with self.lock:
                                 job['operation'] = 'run'
                             value = {'decision': value, 'status': engine.run(project, on_step=progress)['status']}
+                    elif operation == 'rewind':
+                        value = engine.rewind(project, args.get('actor') or self.actor, credential)
                     elif operation == 'recover':
                         value = engine.recover(project, credential)
                     else:

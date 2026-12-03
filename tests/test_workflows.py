@@ -550,6 +550,64 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(WorkflowError):
             self.engine.decide(self.project, gate["id"], gate["digest"], "approve", "Old gate", {}, "human", self.token)
 
+    def test_rewind_undoes_last_decision_and_reopens_its_checkpoint(self):
+        with self.assertRaises(WorkflowError):
+            self.engine.rewind(self.project, "test_human", self.token)  # nothing decided yet
+        self.reach("req.check")
+        check = self.store.pending(self.project)
+        before = self.store.project(self.project)
+        self.decide()  # the accidental approval
+        self.engine.run(self.project)
+        self.assertTrue(self.store.project(self.project)["state"].startswith("design."))
+        with self.assertRaises(WorkflowError):
+            self.engine.rewind(self.project, "agent", "not-the-human-key")
+        undone = self.engine.rewind(self.project, "test_human", self.token)
+        self.assertEqual((undone["state"], undone["action"]), ("req.check", "approve"))
+        p, gate = self.store.project(self.project), self.store.pending(self.project)
+        self.assertEqual((p["state"], p["status"]), ("req.check", "waiting"))
+        self.assertEqual(p["data"], before["data"])
+        self.assertNotEqual(gate["id"], check["id"])
+        self.assertEqual(gate["digest"], check["digest"])
+        statuses = {g["id"]: g["status"] for g in self.store.gates(self.project)}
+        self.assertEqual(statuses[check["id"]], "resolved")
+        self.assertIn("superseded", statuses.values())
+        self.assertEqual(self.store.events(self.project)[-2]["type"], "human_rewind")
+        self.assertIsNone(self.store.rewind_target(self.project))
+        # Decide again, twice; repeated rewinds then walk back one decision at a time.
+        self.reach("design.decision")
+        self.decide("info", {}, "Why this option?")  # information requests are never the rewind target
+        self.assertEqual(self.store.rewind_target(self.project)["state"], "design.direction")
+        self.engine.rewind(self.project, "test_human", self.token)
+        self.assertEqual(self.store.pending(self.project)["state"], "design.direction")
+        self.engine.rewind(self.project, "test_human", self.token)
+        self.assertEqual(self.store.pending(self.project)["state"], "req.check")
+        self.assertIsNone(self.store.rewind_target(self.project))
+        with self.assertRaises(WorkflowError):
+            self.engine.rewind(self.project, "test_human", self.token)
+        with self.assertRaises(sqlite3.IntegrityError), self.store.transaction() as conn:
+            conn.execute("DELETE FROM snapshots WHERE project=?", (self.project,))
+        # The workflow still completes after rewinding.
+        self.reach("review.feedback")
+        self.store.delete(self.project, self.token)
+
+    def test_rewind_refuses_decisions_made_before_snapshots_existed(self):
+        self.reach("req.check")
+        self.decide()
+        with self.store.transaction() as conn:
+            conn.execute("INSERT INTO purges VALUES(?)", (self.project,))
+            conn.execute("DELETE FROM snapshots WHERE project=?", (self.project,))
+            conn.execute("DELETE FROM purges WHERE project=?", (self.project,))
+        self.assertFalse(self.store.rewind_target(self.project)["rewindable"])
+        with self.assertRaises(WorkflowError):
+            self.engine.rewind(self.project, "test_human", self.token)
+
+    def test_rewind_waits_for_running_agents(self):
+        self.reach("req.check")
+        self.decide()
+        self.store.claim(self.project, 600)
+        with self.assertRaises(WorkflowError):
+            self.engine.rewind(self.project, "test_human", self.token)
+
     def test_unsafe_paths_and_acceptance_test_mutation_are_rejected(self):
         for path in ("../evil.py", "/tmp/evil.py", ".git/hooks/pre-commit", "a/../../x.py", "x\\y.py"):
             with self.subTest(path=path), self.assertRaises(WorkflowError):

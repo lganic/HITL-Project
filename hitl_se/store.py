@@ -41,10 +41,14 @@ CREATE TABLE IF NOT EXISTS executions(
  unit TEXT NOT NULL, status TEXT NOT NULL, result TEXT, created TEXT NOT NULL,
  UNIQUE(decision_id,unit));
 CREATE TABLE IF NOT EXISTS purges(project TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS snapshots(
+ decision TEXT PRIMARY KEY REFERENCES decisions(id), project TEXT NOT NULL REFERENCES projects(id),
+ state TEXT NOT NULL, iteration INTEGER NOT NULL, data TEXT NOT NULL, created TEXT NOT NULL);
 """
 
 # Audit rows may only be deleted while their whole project is being purged.
-OWNER = {"artifacts": "OLD.project", "events": "OLD.project",
+# A snapshot holds the project exactly as it stood before a human decision, so that decision can be rewound.
+OWNER = {"artifacts": "OLD.project", "events": "OLD.project", "snapshots": "OLD.project",
          "decisions": "(SELECT project FROM gates WHERE id=OLD.gate_id)"}
 
 
@@ -228,6 +232,8 @@ class Store:
                 raise WorkflowError("Stale, resolved, or mismatched human checkpoint")
             decision = uid("dec")
             conn.execute("INSERT INTO decisions VALUES(?,?,?,?,?,?,?,?)", (decision, gate_id, actor, action, feedback, canonical(payload), proposal_digest, now()))
+            before = decode(conn.execute("SELECT state,iteration,data FROM projects WHERE id=?", (p["id"],)).fetchone())
+            conn.execute("INSERT INTO snapshots VALUES(?,?,?,?,?,?)", (decision, p["id"], before["state"], before["iteration"], before["data"], now()))
             for key, value in list(data.items()):
                 if value == "@decision":
                     data[key] = decision
@@ -296,6 +302,41 @@ class Store:
             conn.execute("UPDATE projects SET state='dev.plan_a',status='ready',data=?,revision=revision+1,lease_token=NULL,lease_until=NULL,error=NULL WHERE id=?", (canonical(d), project))
             self._event(conn, project, p["state"], "human_source_rework", {"feedback": feedback, "next": "dev.plan_a"})
 
+    def rewind_target(self, project, conn=None):
+        """The latest human decision that has not been rewound yet, or None."""
+        if conn is None:
+            with self.connection() as conn:
+                return self.rewind_target(project, conn)
+        undone = {json.loads(r[0])["decision"] for r in conn.execute("SELECT payload FROM events WHERE project=? AND type='human_rewind'", (project,))}
+        rows = conn.execute("SELECT d.id,d.action,d.feedback,d.actor,d.created,g.state,s.decision IS NOT NULL AS rewindable FROM decisions d "
+                            "JOIN gates g ON d.gate_id=g.id LEFT JOIN snapshots s ON s.decision=d.id "
+                            "WHERE g.project=? AND d.action!='info' ORDER BY d.rowid DESC", (project,))
+        for row in rows:
+            if row["id"] not in undone:
+                return {**dict(row), "rewindable": bool(row["rewindable"])}
+        return None
+
+    def rewind(self, project, actor, token):
+        """Return to the checkpoint of the latest human decision. Nothing is erased: the audit trail gains a rewind event."""
+        self.authenticate(token)
+        with self.transaction() as conn:
+            p = decode(conn.execute("SELECT * FROM projects WHERE id=?", (project,)).fetchone(), ("data",))
+            if p["status"] == "running" and (p["lease_until"] or 0) > time.time():
+                raise WorkflowError("Agents are still working; wait for them to stop before rewinding")
+            target = self.rewind_target(project, conn)
+            if target is None:
+                raise WorkflowError("There is no decision to rewind")
+            if not target["rewindable"]:
+                raise WorkflowError("The latest decision was recorded before rewind was available, so it cannot be rewound")
+            snap = conn.execute("SELECT state,iteration,data FROM snapshots WHERE decision=?", (target["id"],)).fetchone()
+            conn.execute("UPDATE gates SET status='superseded' WHERE project=? AND status='pending'", (project,))
+            conn.execute("UPDATE executions SET status='uncertain' WHERE project=? AND status='running'", (project,))
+            conn.execute("UPDATE projects SET state=?,iteration=?,data=?,status='ready',lease_token=NULL,lease_until=NULL,error=NULL,revision=revision+1 WHERE id=?",
+                         (snap["state"], snap["iteration"], snap["data"], project))
+            self._event(conn, project, p["state"], "human_rewind", {"decision": target["id"], "action": target["action"], "feedback": target["feedback"],
+                                                                    "actor": actor, "restored": snap["state"]})
+            return target
+
     def delete(self, project, token):
         """Permanently remove a project and its whole audit trail; individual records stay immutable."""
         self.authenticate(token)
@@ -305,6 +346,7 @@ class Store:
                 raise WorkflowError("The project has work in progress; wait for it to stop before deleting")
             conn.execute("INSERT INTO purges VALUES(?)", (project,))
             conn.execute("DELETE FROM executions WHERE project=?", (project,))
+            conn.execute("DELETE FROM snapshots WHERE project=?", (project,))
             conn.execute("DELETE FROM decisions WHERE gate_id IN (SELECT id FROM gates WHERE project=?)", (project,))
             for table in ("events", "artifacts", "gates"):
                 conn.execute(f"DELETE FROM {table} WHERE project=?", (project,))

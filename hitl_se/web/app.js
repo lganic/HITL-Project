@@ -156,6 +156,9 @@ function renderProject() {
   $('#recover').hidden = !['failed','running'].includes(p.status);
   $('#recover').disabled = busy && snapshot.jobs[selected]?.status === 'running';
   $('#rework').hidden = !p.state.startsWith('test.'); $('#rework').disabled = busy;
+  const undo = snapshot.rewind;
+  $('#rewind').hidden = !undo; $('#rewind').disabled = busy || !undo?.rewindable;
+  $('#rewind').title = !undo ? '' : undo.rewindable ? `Undo “${ACTION_LABELS[undo.action] || undo.action}” at ${stepInfo(undo.state).doing}` : 'That decision was made before rewind was available, so it cannot be rewound';
   $('#delete').disabled = busy;
   renderJob(p);
   const values = {audit:true, accepted:Boolean(p.data.merge_decision || p.data.selected_candidate || p.iteration > 1), tested:Boolean(p.data.test_bundle)};
@@ -310,6 +313,7 @@ function activityItem(e) {
     body = `<p>${esc(info.doing)}${kinds.length ? ` → produced ${esc(kinds.join(', '))}` : ''}</p>`;
   } else if (e.type === 'gate_opened') { title = 'Checkpoint opened for you'; body = `<p>${esc(info.doing)}</p>`; }
   else if (e.type === 'human_decision') { title = `${pl.actor || 'Human'} chose “${ACTION_LABELS[pl.action] || pl.action}”`; body = `${pl.feedback ? `<p>${esc(pl.feedback)}</p>` : ''}<p class="hint">At: ${esc(info.doing)} · Next: ${esc(stepInfo(pl.next).actor)}</p>`; }
+  else if (e.type === 'human_rewind') { title = `${pl.actor || 'Human'} rewound “${ACTION_LABELS[pl.action] || pl.action}”`; body = `<p class="hint">Back to: ${esc(stepInfo(pl.restored).doing)}</p>`; }
   else if (e.type === 'step_failed') { title = `${info.actor} failed`; body = `<p class="error">${esc(pl.error)}</p>`; }
   else if (pl.feedback) body = `<p>${esc(pl.feedback)}</p>`;
   return `<div class="activity ${esc(e.type)}"><strong>${esc(title)}</strong><small>${esc(new Date(e.created).toLocaleString())} · ${esc(e.state)}</small>${body}<details><summary>Event details</summary>${jsonBlock(pl)}</details></div>`;
@@ -439,6 +443,8 @@ $('#projects').onclick=e=>{const button=e.target.closest('[data-project]');if(bu
 $('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;activeTab=b.dataset.tab;for(const tab of document.querySelectorAll('[data-tab]'))tab.classList.toggle('active',tab===b);renderKey='';renderPanel();};
 for(const op of ['run','step','recover']) $('#'+op).onclick=()=>action(op).catch(showError);
 $('#rework').onclick=()=>$('#rework-dialog').showModal();
+$('#rewind').onclick=()=>{const u=snapshot.rewind;if(!u)return;$('#rewind-summary').innerHTML=`Undo your <strong>${esc(ACTION_LABELS[u.action]||u.action)}</strong> at <strong>${esc(stepInfo(u.state).doing)}</strong> (${esc(new Date(u.created).toLocaleString())})${u.feedback?`:<br><span class="hint">“${esc(u.feedback)}”</span>`:''}`;$('#rewind-dialog').showModal();};
+$('#rewind-form').onsubmit=async e=>{e.preventDefault();const button=e.currentTarget.querySelector('[type=submit]');button.disabled=true;try{await action('rewind',{actor:snapshot.actor});$('#rewind-dialog').close();}catch(error){$('#rewind-dialog').close();showError(error);}finally{button.disabled=false;}};
 $('#rework-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;try{await action('rework',{feedback:new FormData(form).get('feedback')});$('#rework-dialog').close();form.reset();}catch(error){showError(error);}};
 $('#delete').onclick=()=>{$('#delete-form').reset();$('#delete-error').hidden=true;$('#delete-name').textContent=snapshot.project.name;$('#delete-dialog').showModal();};
 $('#delete-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type=submit]'),name=snapshot.project.name;if(new FormData(form).get('confirm')!==name){$('#delete-error').hidden=false;$('#delete-error').textContent='The name does not match.';return;}button.disabled=true;try{await api('/api/delete',{mode,project:selected});$('#delete-dialog').close();selected=null;renderKey='';viewGeneration++;$('#detail').hidden=true;$('#error').hidden=true;await refresh(true);}catch(error){$('#delete-error').hidden=false;$('#delete-error').textContent=error.message;}finally{button.disabled=false;}};
