@@ -1,0 +1,37 @@
+{
+  "task": "inventory",
+  "condition": "C",
+  "project": "prj_9ea563e80aaa4eb581ed",
+  "project_name": "eval:inventory:C:run-1:p2",
+  "workspace": "D:\\FIT Courses\\CSE 5695 ML Eng\\HITL-Project\\.hitl",
+  "participant": "p2",
+  "prompt": "Build a small stock tracker in Python. inventory.py must provide a class Inventory(path) that keeps stock levels in a JSON file at path, with methods add(sku, qty), remove(sku, qty), quantity(sku) and low_stock(threshold). inventory_cli.py must provide main(argv) for a command-line interface, where argv looks like ['--file', 'stock.json', 'add', 'ABC-1', '5'], supporting the commands add, remove and show. main returns the process exit code.",
+  "created_utc": "2026-12-03T10:07:47.630241+00:00",
+  "collected_utc": "2026-12-03T10:42:15.378925+00:00",
+  "ok": true,
+  "merged": true,
+  "final_state": "test.plan_review",
+  "selected_candidate": "B",
+  "dev_rounds": 3,
+  "human_active_seconds": 1319.3,
+  "human_active_seconds_total": 1319.3,
+  "wall_seconds": 1964.9,
+  "decisions": {
+    "req.check:modify": 1,
+    "req.check:approve": 1,
+    "design.direction:approve": 1,
+    "design.decision:approve": 1,
+    "dev.plan_review:approve": 1,
+    "dev.final:modify": 2,
+    "dev.final:approve": 1
+  },
+  "usage": {
+    "prompt_tokens": 267547,
+    "completion_tokens": 59252,
+    "total_tokens": 326799,
+    "llm_calls": 23
+  },
+  "human_active_seconds_raw": 1319.3,
+  "wall_seconds_raw": 1964.9,
+  "logged_break_seconds": 0.0
+}
